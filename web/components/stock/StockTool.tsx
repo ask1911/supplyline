@@ -107,10 +107,10 @@ export default function StockTool({ lang }: { lang: Lang }) {
   return (
     <>
       <section className="glass px-6 py-5">
-        <h1 className="text-[28px] font-bold tracking-[-0.01em]">{t.title}</h1>
+        <h1 className="text-[28px] font-semibold tracking-[-0.01em]">{t.title}</h1>
         <p className="mt-1 max-w-3xl text-[15px] text-muted">{t.sub}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label className="flex cursor-pointer items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgb(0_107_74/0.3)] focus-within:outline-2">
+          <label className="flex cursor-pointer items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white focus-within:outline-2">
             <Upload size={16} aria-hidden /> {t.upload}
             <input
               type="file"
@@ -154,7 +154,7 @@ export default function StockTool({ lang }: { lang: Lang }) {
             rows={4}
             aria-label={t.paste}
             placeholder={SAMPLE}
-            className="mt-2 w-full max-w-xl rounded-2xl border border-[rgb(0_77_53/0.15)] bg-white px-4 py-3 font-mono text-[13px]"
+            className="mt-2 w-full max-w-xl rounded-2xl border border-line bg-white px-4 py-3 font-mono text-[13px]"
           />
           <button type="button" onClick={() => load(paste)} className="mt-2 block rounded-full bg-soft px-4 py-2 text-[14px] font-semibold text-ink">
             {t.load}
@@ -191,7 +191,7 @@ export default function StockTool({ lang }: { lang: Lang }) {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.din} className="border-t border-[rgb(0_77_53/0.08)] align-top">
+                  <tr key={r.din} className="border-t border-line align-top">
                     <td className="px-4 py-3">
                       {r.d ? (
                         <>

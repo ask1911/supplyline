@@ -6,6 +6,12 @@ import type { Lang } from "./i18n";
 export const P = {
   en: {
     myMeds: "My medications",
+    myMedsH: ["My ", "medications"],
+    medsCount: (n: number) => `${n} saved`,
+    needLook: (n: number) => (n === 1 ? "1 needs a look" : `${n} need a look`),
+    needLookSub: "Short now, expected short, or at high risk. Open each one to see what to do.",
+    allClear: "All looking normal",
+    allClearSub: "Keep filling your prescriptions as usual. We’ll show changes here.",
     navMeds: "My meds",
     search: "Search",
     help: "Help",
@@ -59,6 +65,12 @@ export const P = {
   },
   fr: {
     myMeds: "Mes médicaments",
+    myMedsH: ["Mes ", "médicaments"],
+    medsCount: (n: number) => `${n} enregistré${n > 1 ? "s" : ""}`,
+    needLook: (n: number) => (n === 1 ? "1 à vérifier" : `${n} à vérifier`),
+    needLookSub: "En pénurie, pénurie prévue ou risque élevé. Ouvrez chacun pour savoir quoi faire.",
+    allClear: "Tout semble normal",
+    allClearSub: "Continuez à renouveler vos ordonnances comme d’habitude. Les changements s’afficheront ici.",
     navMeds: "Mes méd.",
     search: "Recherche",
     help: "Aide",

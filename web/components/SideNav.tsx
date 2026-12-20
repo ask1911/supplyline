@@ -20,14 +20,14 @@ export default function SideNav({ items }: { items: Item[] }) {
             key={it.href}
             href={it.href}
             aria-current={active ? "page" : undefined}
-            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors lg:gap-3 lg:px-4 lg:py-2.5 lg:text-[15px] ${
-              active ? "bg-white text-ink shadow-[0_6px_16px_rgb(0_30_20/0.25)]" : "text-white hover:bg-white/15"
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-[14px] font-medium transition-colors lg:gap-3 lg:px-3 lg:py-2.5 lg:text-[15px] ${
+              active ? "bg-soft text-ink ring-1 ring-[#cfe6d8]" : "text-muted hover:bg-page hover:text-text"
             }`}
           >
             <Icon size={18} aria-hidden />
             <span className="lg:flex-1">{it.label}</span>
             {it.count !== undefined && (
-              <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${active ? "bg-soft text-ink" : "bg-white/20 text-white"}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${active ? "bg-ink text-white" : "bg-page text-muted"}`}>
                 {it.count}
               </span>
             )}

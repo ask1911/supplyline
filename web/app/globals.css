@@ -2,11 +2,17 @@
 
 /* Supplyline design tokens (see ~/forgehacks/UI_PLAN.md, "visual style change") */
 :root {
+  /* warm off-white page, white cards, deep green brand with a mint accent (redesign, Dec 2026) */
+  --page: #f5f3ee;
+  --card: #ffffff;
+  --line: #e7e3da;
   --brand: #00885e;
-  --ink: #006b4a;
-  --soft: #e8f5ef;
-  --text: #1f2937;
-  --muted: #5f6b66;
+  --ink: #0b6b4a;
+  --deep: #0a4d36;
+  --mint: #3ccf91;
+  --soft: #edf5ef;
+  --text: #17201b;
+  --muted: #646d67;
   --high: #c62828;
   --high-bg: #fdecec;
   --rising: #d97706;
@@ -14,8 +20,13 @@
 }
 
 @theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-line: var(--line);
   --color-brand: var(--brand);
   --color-ink: var(--ink);
+  --color-deep: var(--deep);
+  --color-mint: var(--mint);
   --color-soft: var(--soft);
   --color-text: var(--text);
   --color-muted: var(--muted);
@@ -24,32 +35,36 @@
   --color-rising: var(--rising);
   --color-rising-bg: var(--rising-bg);
   --font-sans: var(--font-inter);
+  --font-serif: var(--font-serif);
   --font-wordmark: var(--font-quicksand);
 }
 
 body {
-  background: var(--soft);
+  background: var(--page);
   color: var(--text);
 }
 
-/* Frosted glass panel: white at ~74%, blur, thin white edge, soft green shadow */
+/* Card: white, thin warm border, a whisper of shadow. (Kept the old "glass" name so every page picks it up.) */
 @utility glass {
-  background: rgb(255 255 255 / 0.74);
-  border: 1px solid rgb(255 255 255 / 0.9);
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: 0 10px 30px rgb(0 77 53 / 0.08), inset 0 1px 0 #fff;
+  box-shadow: 0 1px 2px rgb(23 32 27 / 0.04), 0 8px 24px rgb(23 32 27 / 0.04);
 }
 
-/* Glass on a deep green surface (white text sits on top) */
+/* Card on the deep green surface */
 @utility glass-dark {
-  background: rgb(255 255 255 / 0.1);
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 24px;
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  box-shadow: 0 18px 40px rgb(0 30 20 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 20px;
+}
+
+/* An italic serif word inside a sans headline ("How Supplyline *works*") */
+@utility accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 @layer base {

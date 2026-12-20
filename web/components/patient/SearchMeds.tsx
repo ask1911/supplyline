@@ -42,7 +42,7 @@ export default function SearchMeds({ lang }: { lang: Lang }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-[26px] font-bold">{t.search}</h1>
+      <h1 className="text-[32px] leading-[1.08] font-semibold tracking-[-0.03em]">{t.search}</h1>
       <label className="glass flex items-center gap-2 rounded-full px-4 py-3 focus-within:ring-2 focus-within:ring-brand">
         <Search size={20} aria-hidden className="text-muted" />
         <span className="sr-only">{t.searchPh}</span>

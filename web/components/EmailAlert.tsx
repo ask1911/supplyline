@@ -115,7 +115,7 @@ export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audie
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="max-w-sm rounded-full border border-[rgb(0_77_53/0.15)] bg-white px-4 py-2.5 text-[16px] font-normal text-text"
+              className="max-w-sm rounded-full border border-line bg-white px-4 py-2.5 text-[16px] font-normal text-text"
             />
           </label>
           <label className="flex items-start gap-2 text-[14px]">
@@ -123,7 +123,7 @@ export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audie
             {t.consent}
           </label>
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgb(0_107_74/0.3)] disabled:opacity-60">
+            <button type="submit" disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60">
               {busy ? t.sending : t.send}
             </button>
             {!mail && (
@@ -146,7 +146,7 @@ export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audie
         <div className="mt-4">
           <p className="mb-1 text-[13px] font-semibold text-muted">{t.previewH}</p>
           <p className="mb-2 text-[14px] font-semibold">{mail.subject}</p>
-          <iframe title={t.previewH} srcDoc={mail.html} sandbox="" className="h-[420px] w-full rounded-2xl border border-[rgb(0_77_53/0.12)] bg-white" />
+          <iframe title={t.previewH} srcDoc={mail.html} sandbox="" className="h-[420px] w-full rounded-2xl border border-line bg-white" />
         </div>
       )}
     </section>

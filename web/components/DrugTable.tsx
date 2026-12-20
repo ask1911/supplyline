@@ -8,14 +8,14 @@ import { drugLine, drugName } from "@/lib/view";
 export default function DrugTable({ drugs, lang, mode }: { drugs: Drug[]; lang: Lang; mode: "short" | "search" }) {
   const t = T[lang];
   const heads = mode === "short" ? [t.thDrug, t.thMaker, t.status, t.thReason, t.thSince, t.thRepl] : [t.thDrug, t.thMaker, t.thRisk];
-  const td = "border-b border-[rgb(0_77_53/0.08)] px-4 py-3";
+  const td = "border-b border-line px-4 py-3";
   return (
     <div className="overflow-x-auto">
       <table className="w-full md:min-w-[720px] border-separate border-spacing-0 text-[14px]">
         <thead>
           <tr className="text-left text-[13px] text-muted">
             {heads.map((h, i) => (
-              <th key={h} scope="col" className={`border-b border-[rgb(0_77_53/0.10)] bg-soft/60 px-4 py-2.5 font-semibold first:pl-4 md:first:pl-6 ${i >= 1 ? "hidden md:table-cell" : ""}`}>
+              <th key={h} scope="col" className={`border-b border-line bg-page px-4 py-2.5 font-semibold first:pl-4 md:first:pl-6 ${i >= 1 ? "hidden md:table-cell" : ""}`}>
                 {h}
               </th>
             ))}
@@ -23,7 +23,7 @@ export default function DrugTable({ drugs, lang, mode }: { drugs: Drug[]; lang: 
         </thead>
         <tbody>
           {drugs.map((d) => (
-            <tr key={d.din} className="align-top hover:bg-white/70">
+            <tr key={d.din} className="align-top hover:bg-page/70">
               <td className={`${td} pl-4 md:pl-6`}>
                 <Link href={`/pharmacist/drug/${d.din}`} className="font-semibold hover:text-ink hover:underline">
                   {drugName(d, lang)}

@@ -22,7 +22,7 @@ export default function Changes({ lang }: { lang: Lang }) {
 
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-[26px] font-bold">{t.changesH}</h1>
+      <h1 className="text-[32px] leading-[1.08] font-semibold tracking-[-0.03em]">{t.changesH}</h1>
       {meds.length === 0 ? (
         <p className="glass px-5 py-4 text-[15px]">{t.changesEmpty}</p>
       ) : loading ? (

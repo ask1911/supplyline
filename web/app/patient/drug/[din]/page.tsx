@@ -34,7 +34,7 @@ export default async function PatientDrug({ params }: PageProps<"/patient/drug/[
         {t.back}
       </Link>
       <header className="flex flex-col gap-2">
-        <h1 className="text-[26px] font-bold leading-tight">{drugName(d, lang)}</h1>
+        <h1 className="text-[32px] leading-[1.05] font-semibold tracking-[-0.03em]">{drugName(d, lang)}</h1>
         <p className="text-[14px] text-muted">
           {drugLine(d, lang)} · {nice(d.company)}
         </p>

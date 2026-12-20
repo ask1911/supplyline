@@ -61,7 +61,7 @@ export default async function Proof() {
   return (
     <>
       <section className="glass px-6 py-5">
-        <h1 className="text-[28px] font-bold tracking-[-0.02em]">{t.proofTitle}</h1>
+        <h1 className="text-[28px] font-semibold tracking-[-0.02em]">{t.proofTitle}</h1>
         <p className="mt-1 max-w-3xl text-[15px] text-muted">{t.proofSub}</p>
       </section>
 

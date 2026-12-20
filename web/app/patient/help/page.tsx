@@ -7,7 +7,7 @@ export default async function PatientHelp() {
   const t = P[lang];
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-[24px] font-bold leading-tight">{t.helpH}</h1>
+      <h1 className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em]">{t.helpH}</h1>
       <a href="tel:911" className="flex items-center gap-3 rounded-[20px] bg-high px-5 py-4 text-[17px] font-bold text-white shadow-[0_10px_24px_rgb(198_40_40/0.3)]">
         <Phone size={20} aria-hidden /> {t.e911}
       </a>

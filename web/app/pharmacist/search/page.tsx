@@ -18,7 +18,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/pharmacis
   return (
     <section className="glass overflow-hidden">
       <div className="px-6 pt-5 pb-4">
-        <h1 className="text-[22px] font-bold">
+        <h1 className="text-[22px] font-semibold">
           {t.searchBtn}: “{q}”
         </h1>
         {sugg.length > 0 && (

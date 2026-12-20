@@ -93,7 +93,7 @@ export default function PatientNote({ din, lang, replacements }: { din: string; 
         {replacements.length > 0 && (
           <label className="flex flex-col">
             <span className="mb-1 text-[12px] font-semibold text-muted">{t.repl}</span>
-            <select value={repl} onChange={(e) => setRepl(e.target.value)} className="max-w-72 rounded-full border border-[rgb(0_77_53/0.15)] bg-white px-3 py-2 text-[14px]">
+            <select value={repl} onChange={(e) => setRepl(e.target.value)} className="max-w-72 rounded-full border border-line bg-white px-3 py-2 text-[14px]">
               <option value="">{t.none}</option>
               {replacements.map((o) => (
                 <option key={o.din} value={o.din}>
@@ -107,7 +107,7 @@ export default function PatientNote({ din, lang, replacements }: { din: string; 
           type="button"
           onClick={create}
           disabled={pending}
-          className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgb(0_107_74/0.3)] disabled:opacity-60"
+          className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-60"
         >
           {pending ? t.making : t.make}
         </button>
@@ -115,7 +115,7 @@ export default function PatientNote({ din, lang, replacements }: { din: string; 
 
       {note && note.text && (
         <div className="mt-5" aria-live="polite">
-          <div lang={noteLang} className="whitespace-pre-line rounded-2xl border border-[rgb(0_77_53/0.12)] bg-white px-5 py-4 text-[15px] leading-relaxed print:border-0 print:px-0">
+          <div lang={noteLang} className="whitespace-pre-line rounded-2xl border border-line bg-white px-5 py-4 text-[15px] leading-relaxed print:border-0 print:px-0">
             {note.text}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3 print:hidden">

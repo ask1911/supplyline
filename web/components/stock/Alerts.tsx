@@ -73,7 +73,7 @@ export default function Alerts({ rows, lang, from, to }: { rows: AlertRow[]; lan
     <>
       <section className="glass flex flex-wrap items-start justify-between gap-4 px-6 py-5">
         <div>
-          <h1 className="text-[28px] font-bold tracking-[-0.01em]">{t.title}</h1>
+          <h1 className="text-[28px] font-semibold tracking-[-0.01em]">{t.title}</h1>
           <p className="mt-1 text-[14px] text-muted">{t.sub(from, to)}</p>
           <p className="mt-3 flex items-center gap-2 rounded-2xl bg-soft px-4 py-2 text-[14px] font-semibold text-ink">
             <Check size={16} aria-hidden /> {t.flaggedNote(flagged, newShort.length)}
@@ -107,7 +107,7 @@ export default function Alerts({ rows, lang, from, to }: { rows: AlertRow[]; lan
             ) : (
               <ul>
                 {items.slice(0, shown).map((r) => (
-                  <li key={r.din} className="flex flex-wrap items-center gap-3 border-t border-[rgb(0_77_53/0.08)] px-4 py-3">
+                  <li key={r.din} className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-3">
                     <div className="min-w-0 flex-1">
                       <Link href={`/pharmacist/drug/${r.din}`} className="font-semibold hover:text-ink hover:underline">
                         {r.name}

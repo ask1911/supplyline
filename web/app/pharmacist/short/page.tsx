@@ -12,7 +12,7 @@ export default async function ShortNow() {
   return (
     <section className="glass overflow-hidden">
       <div className="px-6 pt-5 pb-4">
-        <h1 className="text-[22px] font-bold">
+        <h1 className="text-[22px] font-semibold">
           {t.shortTitle} <span className="font-normal text-muted">({fmtNum(drugs.length, lang)})</span>
         </h1>
         <p className="text-[14px] text-muted">{t.shortSub}</p>

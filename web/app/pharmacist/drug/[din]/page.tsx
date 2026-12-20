@@ -33,7 +33,7 @@ function Replacements({ d, lang }: { d: Drug; lang: Lang }) {
       ) : (
         <ul className="flex flex-col gap-2">
           {reps.map(({ drug: r, same_strength, same_form }) => (
-            <li key={r!.din} className="flex flex-wrap items-center gap-3 rounded-2xl border border-[rgb(0_77_53/0.10)] bg-white/80 px-4 py-3">
+            <li key={r!.din} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white/80 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <Link href={`/pharmacist/drug/${r!.din}`} className="font-semibold hover:text-ink hover:underline">
                   {drugName(r!, lang)}
@@ -81,7 +81,7 @@ export default async function DrugPage({ params }: PageProps<"/pharmacist/drug/[
           <Badge level={d.level} status={d.status} lang={lang} />
           <a
             href="#note"
-            className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgb(0_107_74/0.3)] hover:-translate-y-0.5"
+            className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white hover:-translate-y-0.5"
           >
             <FileText size={16} aria-hidden /> {t.noteJump}
           </a>
@@ -91,7 +91,7 @@ export default async function DrugPage({ params }: PageProps<"/pharmacist/drug/[
       <div className="grid gap-4 lg:grid-cols-2">
         {d.status === "ok" ? (
           <Card title={t.riskTitle}>
-            <p className="text-[28px] font-bold">{levelLabel(d.level, lang)}</p>
+            <p className="text-[28px] font-semibold">{levelLabel(d.level, lang)}</p>
             <p className="mt-1 text-[14px] text-muted">
               {t.levelMeaning(levelLabel(d.level, lang), Math.round(lv.hit_rate * 1000) / 10, lv.times_average, heldYears(lang))}
             </p>
