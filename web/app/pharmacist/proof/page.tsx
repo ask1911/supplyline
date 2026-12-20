@@ -1,5 +1,5 @@
 import Badge from "@/components/Badge";
-import { getSummary } from "@/lib/data";
+import { getSummary, heldYears } from "@/lib/data";
 import { SIGNAL_NAMES, T, fmtNum, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
@@ -66,7 +66,7 @@ export default async function Proof() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {block(t.proofHeld, held)}
+        {block(t.proofHeld(heldYears(lang)), held)}
         {block(t.proofTest, test)}
 
         <section className="glass px-6 py-5">

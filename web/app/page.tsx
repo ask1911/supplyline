@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import LangSwitch from "@/components/LangSwitch";
-import { getSummary } from "@/lib/data";
+import { getSummary, heldYears } from "@/lib/data";
 import { fmtDate, fmtNum, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
@@ -16,7 +16,7 @@ const H = {
     patTitle: "For patients →",
     patBody: "Check your medications in plain language. No account; your list stays on your phone.",
     stat1: (x: string) => `${x}× more likely`,
-    stat1b: "High-risk drugs ran short within 60 days far more often than average, tested on 2025–26 data the model never saw.",
+    stat1b: (y: string) => `High-risk drugs ran short within 60 days far more often than average, tested on ${y} data the model never saw.`,
     stat2b: "shortage reports learned from",
     stat3b: "drugs short or expected short today",
     built: "Built during ForgeHacks, December 20–27, 2026",
@@ -33,7 +33,7 @@ const H = {
     patTitle: "Pour les patients →",
     patBody: "Vérifiez vos médicaments en langage simple. Aucun compte; votre liste reste sur votre téléphone.",
     stat1: (x: string) => `${x} fois plus probable`,
-    stat1b: "Les médicaments à risque élevé ont manqué dans les 60 jours bien plus souvent que la moyenne, testé sur des données 2025–2026 que le modèle n’avait jamais vues.",
+    stat1b: (y: string) => `Les médicaments à risque élevé ont manqué dans les 60 jours bien plus souvent que la moyenne, testé sur des données ${y} que le modèle n’avait jamais vues.`,
     stat2b: "déclarations de pénurie analysées",
     stat3b: "médicaments en pénurie ou en pénurie prévue aujourd’hui",
     built: "Créé pendant ForgeHacks, du 20 au 27 décembre 2026",
@@ -80,7 +80,7 @@ export default async function Home() {
         <div className="grid w-full max-w-[880px] gap-4 sm:grid-cols-3">
           <Link href="/pharmacist/proof" className="glass-dark px-6 py-4 hover:-translate-y-0.5">
             <p className="text-[26px] font-bold">{t.stat1(times)}</p>
-            <p className="text-[13px] leading-snug text-white/90">{t.stat1b}</p>
+            <p className="text-[13px] leading-snug text-white/90">{t.stat1b(heldYears(lang))}</p>
           </Link>
           <div className="glass-dark px-6 py-4">
             <p className="text-[26px] font-bold">{fmtNum(s.counts.reports_total, lang)}</p>

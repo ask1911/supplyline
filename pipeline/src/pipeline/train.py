@@ -23,7 +23,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from pipeline.features import FEATURES
+from pipeline.features import DATA_CUTOFF, FEATURES, HORIZON_DAYS
 from pipeline.load import OUT
 
 PARAMS = dict(
@@ -33,10 +33,13 @@ PARAMS = dict(
 HIGH, RISING = 0.20, 0.10  # risk-level cut-offs on model score
 TOP_K = 100  # a pharmacist's watchlist: the 100 highest-risk drugs each month
 
+# The held-out window starts in 2025 and grows each month as new 60-day outcomes become known.
+# (Its key keeps the original name so the website and old results files still read it.)
+_LAST_LABELLED = (DATA_CUTOFF - pd.Timedelta(days=HORIZON_DAYS)).to_period("M").to_timestamp()
 SPLITS = {
     "train": ("2018-01-01", "2022-10-01"),
     "test_2023_2024": ("2023-01-01", "2024-10-01"),
-    "recent_2025_2026": ("2025-01-01", "2026-10-01"),
+    "recent_2025_2026": ("2025-01-01", _LAST_LABELLED.strftime("%Y-%m-%d")),
 }
 
 

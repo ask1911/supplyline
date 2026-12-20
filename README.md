@@ -52,6 +52,8 @@ cd web && npm install && npm run dev
 cd pipeline && uv sync && uv run pipeline
 ```
 
+Monthly refresh: see `pipeline/README.md` (a GitHub Action reruns the model when a new export is uploaded).
+
 Tests: `cd web && npm test` (note safety checker) and `npm run test:notes` (all 92,120 template notes, every drug × EN/FR × reading level × with/without a switch, must pass the checker).
 
 ## Built with

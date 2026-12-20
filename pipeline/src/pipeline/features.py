@@ -13,11 +13,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from pipeline.load import OUT
+from pipeline.load import OUT, data_cutoff
 
 HORIZON_DAYS = 60
 FIRST_MONTH = "2018-01-01"  # reports start Mar 2017; leave ~9 months of history before the first snapshot
-DATA_CUTOFF = pd.Timestamp("2026-12-01")  # date of the monthly export
+DATA_CUTOFF = data_cutoff()  # first day of the month of the shortage export (see load.data_cutoff)
 
 FEATURES = [
     # this drug's own history

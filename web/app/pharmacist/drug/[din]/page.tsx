@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { FileText, Globe } from "lucide-react";
 import Badge from "@/components/Badge";
 import PatientNote from "@/components/PatientNote";
-import { getDrug, getSameIngredient, getSummary, type Drug } from "@/lib/data";
+import { getDrug, getSameIngredient, getSummary, heldYears, type Drug } from "@/lib/data";
 import { T, fmtDate, fmtNum, levelLabel, nice, reportReason, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { drugLine, drugName, reasonLines } from "@/lib/view";
@@ -93,7 +93,7 @@ export default async function DrugPage({ params }: PageProps<"/pharmacist/drug/[
           <Card title={t.riskTitle}>
             <p className="text-[28px] font-bold">{levelLabel(d.level, lang)}</p>
             <p className="mt-1 text-[14px] text-muted">
-              {t.levelMeaning(levelLabel(d.level, lang), Math.round(lv.hit_rate * 1000) / 10, lv.times_average)}
+              {t.levelMeaning(levelLabel(d.level, lang), Math.round(lv.hit_rate * 1000) / 10, lv.times_average, heldYears(lang))}
             </p>
             <h3 className="mt-5 mb-2 text-[15px] font-semibold">{t.whyTitle}</h3>
             {reasons.length ? (

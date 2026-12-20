@@ -1,0 +1,36 @@
+# On the 2nd of each month, opens an issue asking for the new shortage export.
+# (healthproductshortages.ca blocks scripts with a bot check, so a person downloads it.)
+name: Monthly data reminder
+
+on:
+  schedule:
+    - cron: "0 14 2 * *" # 9 AM Eastern on the 2nd
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open the reminder
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create data-refresh --color 00885E --description "Monthly data refresh" --force
+          if [ -n "$(gh issue list --label data-refresh --state open --json number -q '.[].number')" ]; then
+            echo "A reminder is already open."; exit 0
+          fi
+          month=$(date -u +"%B %Y")
+          gh issue create --label data-refresh --title "Update Supplyline's data for $month" --body "$(cat <<'BODY'
+          Health Canada published this month's shortage export. Two minutes to update the site:
+
+          1. Open https://healthproductshortages.ca/monthly_report_export.zip in your browser. It downloads `monthly_report_export.zip`.
+          2. In this repo, open the [`pipeline/data/drops`](../tree/main/pipeline/data/drops) folder, choose **Add file → Upload files**, drop the zip in (it replaces last month's) and click **Commit changes**.
+          3. That starts the **Refresh data** action: it downloads the Drug Product Database and openFDA, reruns the model (about 10 minutes), checks the results and redeploys the site. This issue closes itself when it's done.
+
+          If a check fails, nothing is published and GitHub emails you the reason.
+          BODY
+          )"

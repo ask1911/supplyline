@@ -53,8 +53,8 @@ export const T = {
     din: "DIN",
     status: "Status",
     riskTitle: "Shortage risk, next 60 days",
-    levelMeaning: (lv: string, hit: number, times: number) =>
-      `In testing on 2025–26, drugs rated ${lv} had a shortage reported within 60 days ${hit}% of the time: ${times}× the average drug.`,
+    levelMeaning: (lv: string, hit: number, times: number, years: string) =>
+      `In testing on ${years}, drugs rated ${lv} had a shortage reported within 60 days ${hit}% of the time: ${times}× the average drug.`,
     whyTitle: "Why it’s flagged",
     whyNone: "No strong warning signs right now.",
     reportTitle: "Current shortage report",
@@ -77,7 +77,7 @@ export const T = {
     proofTitle: "Does it work?",
     proofSub:
       "We trained the model only on 2018–2022, then asked it to predict months it had never seen. We compare it with a simple rule anyone could use: “drugs that ran short before will run short again.”",
-    proofHeld: "2025–26: held out, never used for any design choice",
+    proofHeld: (years: string) => `${years}: held out, never used for any design choice`,
     proofTest: "2023–24: used while choosing signals, so slightly optimistic",
     mModel: "Supplyline",
     mBase: "Simple rule",
@@ -145,8 +145,8 @@ export const T = {
     din: "DIN",
     status: "Statut",
     riskTitle: "Risque de pénurie, 60 prochains jours",
-    levelMeaning: (lv: string, hit: number, times: number) =>
-      `Lors des tests sur 2025–2026, les médicaments classés « ${lv} » ont eu une pénurie déclarée dans les 60 jours ${fmtNum(hit, "fr")} % du temps : ${fmtNum(times, "fr")} fois la moyenne.`,
+    levelMeaning: (lv: string, hit: number, times: number, years: string) =>
+      `Lors des tests sur ${years}, les médicaments classés « ${lv} » ont eu une pénurie déclarée dans les 60 jours ${fmtNum(hit, "fr")} % du temps : ${fmtNum(times, "fr")} fois la moyenne.`,
     whyTitle: "Pourquoi il est signalé",
     whyNone: "Aucun signal d’alerte important pour l’instant.",
     reportTitle: "Déclaration de pénurie en cours",
@@ -170,7 +170,7 @@ export const T = {
     proofTitle: "Est-ce que ça marche?",
     proofSub:
       "Nous avons entraîné le modèle uniquement sur 2018–2022, puis lui avons demandé de prédire des mois qu’il n’avait jamais vus. Nous le comparons à une règle simple : « les médicaments déjà en pénurie le seront de nouveau ».",
-    proofHeld: "2025–2026 : mis de côté, jamais utilisé pour un choix de conception",
+    proofHeld: (years: string) => `${years} : mis de côté, jamais utilisé pour un choix de conception`,
     proofTest: "2023–2024 : utilisé pour choisir les signaux, donc un peu optimiste",
     mModel: "Supplyline",
     mBase: "Règle simple",

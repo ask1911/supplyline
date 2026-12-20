@@ -69,6 +69,7 @@ export type Summary = {
   backtest: {
     horizon_days: number;
     top_k: number;
+    splits: Record<string, [string, string]>;
     results: Record<"test_2023_2024" | "recent_2025_2026", { model: Eval; baseline: Eval }>;
     permutation_importance_pr_auc_drop: Record<string, number>;
   };
@@ -184,3 +185,11 @@ export function getChanges(): Change[] {
   return out;
 }
 export const getAllDrugs = () => load().drugs;
+
+/** Years of the held-out test ("2025–26" / "2025–2026"). It grows as monthly refreshes add labelled months. */
+export function heldYears(lang: "en" | "fr") {
+  const [a, b] = getSummary().backtest.splits?.recent_2025_2026 ?? ["2025-01-01", "2026-10-01"];
+  const y0 = a.slice(0, 4), y1 = b.slice(0, 4);
+  if (y0 === y1) return y0;
+  return lang === "fr" ? `${y0}–${y1}` : `${y0}–${y1.slice(2)}`;
+}

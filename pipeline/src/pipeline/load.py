@@ -9,6 +9,7 @@ Outputs (data/processed/):
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -45,6 +46,17 @@ def base_name(name: str) -> str:
 def molecule_key(ingredients: list[str]) -> str:
     """Stable key for a set of active ingredients, e.g. 'AMOXICILLIN+CLAVULANIC ACID'."""
     return "+".join(sorted({norm_ingredient(i) for i in ingredients if str(i).strip()}))
+
+
+def data_cutoff() -> pd.Timestamp:
+    """The month the data describes: SUPPLYLINE_CUTOFF if set, else data/raw/cutoff.txt (written by
+    `pipeline.refresh` from the export's own date), else the export used for the hackathon (Dec 1, 2026)."""
+    if v := os.environ.get("SUPPLYLINE_CUTOFF"):
+        return pd.Timestamp(v).to_period("M").to_timestamp()
+    f = RAW / "cutoff.txt"
+    if f.exists():
+        return pd.Timestamp(f.read_text().strip()).to_period("M").to_timestamp()
+    return pd.Timestamp("2026-12-01")
 
 
 # ---------------------------------------------------------------- shortage reports

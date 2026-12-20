@@ -1,0 +1,94 @@
+# Rebuilds the predictions when a new shortage export is added to pipeline/data/drops/,
+# checks them, then commits the new data and redeploys the site.
+name: Refresh data
+
+on:
+  push:
+    branches: [main]
+    paths: ["pipeline/data/drops/**"]
+  workflow_dispatch:
+    inputs:
+      republish:
+        description: "Publish even if the data month hasn't changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install the pipeline
+        working-directory: pipeline
+        run: uv sync --frozen
+
+      - name: Get this month's data
+        working-directory: pipeline
+        run: uv run python -m pipeline.refresh
+
+      - name: Keep the live summary to compare against
+        run: cp web/data/summary.json "$RUNNER_TEMP/old_summary.json"
+
+      - name: Run the pipeline (load, features, train, export)
+        working-directory: pipeline
+        run: uv run pipeline
+
+      - name: Check before publishing
+        id: check
+        working-directory: pipeline
+        run: |
+          set +e
+          uv run python -m pipeline.check "$RUNNER_TEMP/old_summary.json" ${{ inputs.republish && '--allow-same-month' || '' }}
+          code=$?
+          set -e
+          if [ "$code" -eq 2 ]; then echo "publish=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Commit the new data
+        id: commit
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          month=$(python3 -c "import json; print(json.load(open('web/data/summary.json'))['data_date'])")
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/*.json pipeline/data/processed/metrics.json
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Data refresh: Health Canada data from $month"
+          git push
+
+      - name: Deploy to Vercel
+        if: steps.check.outputs.publish == 'true'
+        working-directory: web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_Lbg6cJitkvIbb55jURSqb85i
+          VERCEL_PROJECT_ID: prj_NHH0c7DcSUVCRCq4AgNLnqCy3aqj
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::No VERCEL_TOKEN secret, so the new data was committed but the site was not redeployed."
+            exit 0
+          fi
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+
+      - name: Close the monthly reminder
+        if: steps.check.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label data-refresh --state open --json number -q '.[].number'); do
+            gh issue close "$n" --comment "Done: the site now uses Health Canada data from ${{ steps.commit.outputs.month }}."
+          done
