@@ -5,10 +5,16 @@ import { usePathname } from "next/navigation";
 import { Bell, LifeBuoy, Pill, Search } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { P } from "@/lib/patient";
+import { changedOf, useUnseen } from "./seen";
+import { useMeds } from "./store";
+import { useLookup } from "./useLookup";
 
 export default function PatientNav({ lang }: { lang: Lang }) {
   const t = P[lang];
   const path = usePathname();
+  const { meds } = useMeds();
+  const { drugs } = useLookup(meds, lang);
+  const unseen = useUnseen(changedOf(drugs));
   const items = [
     { href: "/patient", label: t.navMeds, Icon: Pill },
     { href: "/patient/search", label: t.search, Icon: Search },
@@ -26,8 +32,16 @@ export default function PatientNav({ lang }: { lang: Lang }) {
             aria-current={active ? "page" : undefined}
             className={`flex flex-1 flex-col items-center gap-0.5 rounded-full px-1 py-1.5 text-center text-[11px] leading-tight font-semibold ${active ? "bg-text text-white" : "text-muted hover:text-text"}`}
           >
-            <Icon size={20} aria-hidden />
+            <span className="relative">
+              <Icon size={20} aria-hidden />
+              {href === "/patient/changes" && unseen > 0 && !active && (
+                <span className="absolute -top-1.5 -right-2 grid min-w-4 place-items-center rounded-full bg-high px-1 text-[10px] leading-4 font-bold text-white ring-2 ring-card">
+                  {unseen}
+                </span>
+              )}
+            </span>
             {label}
+            {href === "/patient/changes" && unseen > 0 && !active && <span className="sr-only">{t.unseenSr(unseen)}</span>}
           </Link>
         );
       })}

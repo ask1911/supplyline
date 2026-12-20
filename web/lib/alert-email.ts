@@ -34,6 +34,9 @@ const L = {
     was: "was",
     open: "Open in Supplyline",
     phTotal: (n: number) => `Across Canada, ${n} products became short or expected short this month.`,
+    footerMonthly:
+      "You signed up for this monthly email on Supplyline. We keep your address only to send it. There is no need to buy extra; talk to your pharmacist. Information only, not medical advice. Emergency: 911.",
+    unsub: "Unsubscribe (deletes your address)",
     footer:
       "You asked for this email on Supplyline. We don’t keep your address: nothing more will be sent unless you ask again. There is no need to buy extra; talk to your pharmacist. Information only, not medical advice. Emergency: 911.",
   },
@@ -49,12 +52,15 @@ const L = {
     was: "avant",
     open: "Ouvrir dans Supplyline",
     phTotal: (n: number) => `Partout au Canada, ${n} produits sont devenus en pénurie ou en pénurie prévue ce mois-ci.`,
+    footerMonthly:
+      "Vous êtes inscrit à ce courriel mensuel de Supplyline. Nous gardons votre adresse seulement pour l’envoyer. Inutile d’en acheter plus; parlez à votre pharmacien. Information seulement, pas un avis médical. Urgence : 911.",
+    unsub: "Se désabonner (supprime votre adresse)",
     footer:
       "Vous avez demandé ce courriel sur Supplyline. Nous ne gardons pas votre adresse : rien d’autre ne sera envoyé à moins que vous le demandiez. Inutile d’en acheter plus; parlez à votre pharmacien. Information seulement, pas un avis médical. Urgence : 911.",
   },
 };
 
-export function buildAlertEmail(opts: { dins: string[]; lang: Lang; audience: Audience; site: string }) {
+export function buildAlertEmail(opts: { dins: string[]; lang: Lang; audience: Audience; site: string; unsubscribe?: string }) {
   const { lang, audience, site } = opts;
   const t = L[lang];
   const s = getSummary();
@@ -86,7 +92,7 @@ ${audience === "pharmacist" ? `<p style="margin:0 0 12px;color:#5f6b66">${esc(t.
 ${same.length ? `<h2 style="font-size:16px;margin:16px 0 0">${esc(t.sameH)} (${same.length})</h2><table style="width:100%;border-collapse:collapse">${same.map((d) => row(d, false)).join("")}</table>` : ""}
 <p style="margin:20px 0 0"><a href="${site}/${audience === "patient" ? "patient/changes" : "pharmacist/alerts"}" style="display:inline-block;background:#006b4a;color:#fff;border-radius:999px;padding:10px 18px;text-decoration:none;font-weight:600">${esc(t.open)}</a></p>
 </div>
-<p style="font-size:12px;color:#5f6b66;line-height:1.5;margin:16px 4px 0">${esc(t.footer)}</p>
+<p style="font-size:12px;color:#5f6b66;line-height:1.5;margin:16px 4px 0">${opts.unsubscribe ? `${esc(t.footerMonthly)} <a href="${esc(opts.unsubscribe)}" style="color:#006b4a">${esc(t.unsub)}</a>` : esc(t.footer)}</p>
 </div></body></html>`;
 
   const text = [
@@ -95,7 +101,7 @@ ${same.length ? `<h2 style="font-size:16px;margin:16px 0 0">${esc(t.sameH)} (${s
     ...(moved.length ? moved.map((d) => `- ${drugName(d, lang)}: ${label(nowKey(d), lang, audience)} (${t.was}: ${label(d.prev!, lang, audience, true)}) ${base}${d.din}`) : [t.none]),
     ...(same.length ? [`${t.sameH} (${same.length})`, ...same.map((d) => `- ${drugName(d, lang)}: ${label(nowKey(d), lang, audience)}`)] : []),
     "",
-    t.footer,
+    opts.unsubscribe ? `${t.footerMonthly} ${t.unsub}: ${opts.unsubscribe}` : t.footer,
   ].join("\n");
 
   const subject = (audience === "patient" ? t.subject : t.subjectPh)(moved.length, month);
@@ -106,4 +112,20 @@ function countNewShort() {
   let n = 0;
   for (const d of getAllDrugs()) if (d.status !== "ok" && d.prev && d.prev !== "short") n++;
   return n;
+}
+
+/** Short text for a phone notification about the saved medications that changed this month (null = nothing changed). */
+export function pushMessage(dins: string[], lang: Lang): { title: string; body: string } | null {
+  const moved = [...new Set(dins)]
+    .slice(0, 200)
+    .map((x) => getDrug(x))
+    .filter((d): d is Drug => !!d && changed(d));
+  if (!moved.length) return null;
+  const title =
+    lang === "fr"
+      ? `Supplyline : ${moved.length} changement${moved.length > 1 ? "s" : ""} pour vos médicaments`
+      : `Supplyline: ${moved.length} change${moved.length > 1 ? "s" : ""} for your medications`;
+  const lines = moved.slice(0, 3).map((d) => `${drugName(d, lang)}: ${label(nowKey(d), lang, "patient")}`);
+  if (moved.length > 3) lines.push(lang === "fr" ? `et ${moved.length - 3} autre(s)` : `and ${moved.length - 3} more`);
+  return { title, body: lines.join("\n") };
 }

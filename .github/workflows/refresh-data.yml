@@ -84,6 +84,20 @@ jobs:
           fi
           npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
 
+      - name: Notify patients who signed up
+        if: steps.check.outputs.publish == 'true'
+        env:
+          NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$NOTIFY_SECRET" ] || [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::No NOTIFY_SECRET or VERCEL_TOKEN, so no notifications were sent."
+            exit 0
+          fi
+          sleep 20  # let the new deployment take over the live address
+          curl -sS --fail-with-body -X POST https://supplyline-ca.vercel.app/api/notify/send \
+            -H "Authorization: Bearer $NOTIFY_SECRET" -H "content-type: application/json" -d '{}'
+
       - name: Close the monthly reminder
         if: steps.check.outputs.publish == 'true'
         env:

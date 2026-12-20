@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import LangSwitch from "@/components/LangSwitch";
 import PatientNav from "@/components/patient/PatientNav";
+import NotifySync from "@/components/patient/NotifySync";
 import { getSummary } from "@/lib/data";
 import { T, fmtDate } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -39,6 +40,7 @@ export default async function PatientLayout({
           {p.disclaimer} {p.dataDate(fmtDate(getSummary().data_date, lang))}
         </p>
         <PatientNav lang={lang} />
+      <NotifySync lang={lang} />
       </div>
     </div>
   );

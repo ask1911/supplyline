@@ -1,0 +1,23 @@
+# Send the "what changed this month" notifications by hand (phone banners + monthly emails).
+# The monthly data refresh already does this on its own; use this to re-send or to send a test.
+name: Send notifications
+
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test: send to everyone signed up, even if nothing changed for them"
+        type: boolean
+        default: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send
+        env:
+          NOTIFY_SECRET: ${{ secrets.NOTIFY_SECRET }}
+        run: |
+          curl -sS --fail-with-body -X POST https://supplyline-ca.vercel.app/api/notify/send \
+            -H "Authorization: Bearer $NOTIFY_SECRET" -H "content-type: application/json" \
+            -d '{"test": ${{ inputs.test }}}'

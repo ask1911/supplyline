@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import EmailAlert from "@/components/EmailAlert";
+import NotifyCard from "./NotifyCard";
+import { changedOf, markSeen } from "./seen";
 import Pill from "./Pill";
 import { useMeds } from "./store";
 import { useLookup } from "./useLookup";
@@ -14,11 +17,10 @@ export default function Changes({ lang }: { lang: Lang }) {
   const { meds } = useMeds();
   const { loading, drugs } = useLookup(meds, lang);
 
-  const changed = Object.values(drugs).filter((d) => {
-    const now = statusKey(d.status, d.level);
-    const was = d.prev === "short" ? "short" : d.prev;
-    return was && was !== now && !(was === "short" && now === "anticipated");
-  });
+  const changed = changedOf(drugs);
+  useEffect(() => {
+    if (!loading) markSeen(changed);
+  }, [loading, changed]);
 
   return (
     <section className="flex flex-col gap-3">
@@ -45,6 +47,7 @@ export default function Changes({ lang }: { lang: Lang }) {
           ))}
         </ul>
       )}
+      {meds.length > 0 && <NotifyCard lang={lang} />}
       <EmailAlert lang={lang} audience="patient" dins={meds} />
     </section>
   );

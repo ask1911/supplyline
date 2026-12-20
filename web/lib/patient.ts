@@ -7,6 +7,7 @@ export const P = {
   en: {
     myMeds: "My medications",
     myMedsH: ["My ", "medications"],
+    unseenSr: (n: number) => `, ${n} new`,
     medsCount: (n: number) => `${n} saved`,
     needLook: (n: number) => (n === 1 ? "1 needs a look" : `${n} need a look`),
     needLookSub: "Short now, expected short, or at high risk. Open each one to see what to do.",
@@ -66,6 +67,7 @@ export const P = {
   fr: {
     myMeds: "Mes médicaments",
     myMedsH: ["Mes ", "médicaments"],
+    unseenSr: (n: number) => `, ${n} nouveau${n > 1 ? "x" : ""}`,
     medsCount: (n: number) => `${n} enregistré${n > 1 ? "s" : ""}`,
     needLook: (n: number) => (n === 1 ? "1 à vérifier" : `${n} à vérifier`),
     needLookSub: "En pénurie, pénurie prévue ou risque élevé. Ouvrez chacun pour savoir quoi faire.",
