@@ -1,0 +1,7 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+# Raw downloads stay local (large); processed outputs are committed
+pipeline/data/raw/
+.DS_Store

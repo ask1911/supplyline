@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* Supplyline design tokens (see ~/forgehacks/UI_PLAN.md, "visual style change") */
+:root {
+  --brand: #00885e;
+  --ink: #006b4a;
+  --soft: #e8f5ef;
+  --text: #1f2937;
+  --muted: #5f6b66;
+  --high: #c62828;
+  --high-bg: #fdecec;
+  --rising: #d97706;
+  --rising-bg: #fef3c7;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-high: var(--high);
+  --color-high-bg: var(--high-bg);
+  --color-rising: var(--rising);
+  --color-rising-bg: var(--rising-bg);
+  --font-sans: var(--font-inter);
+  --font-wordmark: var(--font-quicksand);
+}
+
+body {
+  background: var(--soft);
+  color: var(--text);
+}
+
+/* Frosted glass panel: white at ~74%, blur, thin white edge, soft green shadow */
+@utility glass {
+  background: rgb(255 255 255 / 0.74);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 20px;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 10px 30px rgb(0 77 53 / 0.08), inset 0 1px 0 #fff;
+}
+
+/* Glass on a deep green surface (white text sits on top) */
+@utility glass-dark {
+  background: rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 24px;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 18px 40px rgb(0 30 20 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
