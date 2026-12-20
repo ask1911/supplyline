@@ -7,8 +7,9 @@ import type { Lang } from "@/lib/i18n";
 const L = {
   en: {
     open: "Email me these changes",
-    title: "Email alert",
-    sub: "Get this summary by email. We don’t keep your address: one email, only when you ask.",
+    title: "One-time email",
+    sub: "Get this summary by email, just once. We don’t keep this address.",
+    monthly: "Want it every month instead? Use Get notified above.",
     email: "Your email",
     consent: "I agree to receive this email from Supplyline.",
     preview: "Preview the email",
@@ -27,8 +28,9 @@ const L = {
   },
   fr: {
     open: "M’envoyer ces changements par courriel",
-    title: "Alerte par courriel",
-    sub: "Recevez ce résumé par courriel. Nous ne gardons pas votre adresse : un seul courriel, seulement quand vous le demandez.",
+    title: "Courriel unique",
+    sub: "Recevez ce résumé par courriel, une seule fois. Nous ne gardons pas cette adresse.",
+    monthly: "Vous le voulez chaque mois? Utilisez « Recevoir des alertes » plus haut.",
     email: "Votre courriel",
     consent: "J’accepte de recevoir ce courriel de Supplyline.",
     preview: "Aperçu du courriel",
@@ -96,7 +98,7 @@ export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audie
       <h2 id="mail-h" className="flex items-center gap-2 text-[18px] font-bold">
         <Mail size={18} aria-hidden /> {t.title}
       </h2>
-      <p className="mt-1 text-[14px] text-muted">{t.sub}</p>
+      <p className="mt-1 text-[14px] text-muted">{t.sub}{audience === "patient" && <> {t.monthly}</>}</p>
       {dins.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-soft px-4 py-3 text-[14px]">{t.noDins(audience)}</p>
       ) : (
@@ -138,7 +140,7 @@ export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audie
             </p>
           )}
           <p className="flex items-center gap-2 text-[12px] text-muted">
-            <Lock size={13} aria-hidden /> {lang === "fr" ? "Votre adresse n’est jamais enregistrée." : "Your address is never saved."}
+            <Lock size={13} aria-hidden /> {lang === "fr" ? "Cette adresse sert une seule fois et n’est pas enregistrée." : "This address is used once and not saved."}
           </p>
         </form>
       )}
