@@ -62,8 +62,8 @@
           "base_rate": 0.0388,
           "roc_auc": 0.7499,
           "pr_auc": 0.1139,
-          "precision_top100": 0.215,
-          "recall_top100": 0.0624
+          "precision_top100": 0.2191,
+          "recall_top100": 0.0636
         }
       },
       "recent_2025_2026": {
@@ -82,8 +82,8 @@
           "base_rate": 0.0304,
           "roc_auc": 0.7444,
           "pr_auc": 0.094,
-          "precision_top100": 0.1823,
-          "recall_top100": 0.0591
+          "precision_top100": 0.1832,
+          "recall_top100": 0.0594
         }
       }
     },
