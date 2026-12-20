@@ -1,6 +1,7 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { fuzzyMatcher } from "./search";
 
 /* Data written by the Python pipeline (pipeline/src/pipeline/export.py).
    Every number the app shows comes from these files. */
@@ -135,6 +136,7 @@ export function searchDrugs(q: string, limit = 60): Drug[] {
   const term = fold(q.trim());
   if (term.length < 2) return [];
   const scored: [number, Drug][] = [];
+  const fuzzy = term.length >= 4 ? fuzzyMatcher(term) : null;
   for (const d of load().drugs) {
     const name = fold(`${d.brand} ${d.brand_fr ?? ""}`);
     const ing = fold(`${d.molecule} ${d.ingredients_fr ?? ""}`);
@@ -143,11 +145,18 @@ export function searchDrugs(q: string, limit = 60): Drug[] {
     else if (name.startsWith(term) || ing.startsWith(term)) s = 50;
     else if (name.includes(term) || ing.includes(term)) s = 30;
     else if (fold(d.company).includes(term)) s = 10;
+    else if (fuzzy) {
+      // close spelling: "cetirizen" → cetirizine, "amoxicilin" → amoxicillin
+      const m = fuzzy(d.din);
+      if (m > 0) s = 5 + m;
+    }
     if (s < 0) continue;
     const risk = d.status !== "ok" ? 3 : d.level === "high" ? 2 : d.level === "rising" ? 1 : 0;
     scored.push([s + risk, d]);
   }
-  return scored
+  // close spellings only when the exact letters found nothing
+  const exact = scored.filter(([sc]) => sc >= 10);
+  return (exact.length ? exact : scored)
     .sort((a, b) => b[0] - a[0] || a[1].brand.localeCompare(b[1].brand))
     .slice(0, limit)
     .map(([, d]) => d);
@@ -174,3 +183,4 @@ export function getChanges(): Change[] {
   }
   return out;
 }
+export const getAllDrugs = () => load().drugs;

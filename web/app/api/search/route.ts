@@ -1,8 +1,9 @@
 import { searchDrugs } from "@/lib/data";
+import { suggest } from "@/lib/search";
 import { drugLine, drugName } from "@/lib/view";
 import type { Lang } from "@/lib/i18n";
 
-/** GET /api/search?q=amox&lang=fr → up to 20 compact matches (used by the patient app). */
+/** GET /api/search?q=amox&lang=fr → medicine suggestions (typo-tolerant) + up to 20 compact matches. */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const q = (url.searchParams.get("q") ?? "").slice(0, 80);
@@ -14,5 +15,5 @@ export async function GET(req: Request) {
     status: d.status,
     level: d.level ?? "low",
   }));
-  return Response.json({ results });
+  return Response.json({ suggestions: suggest(q, lang), results });
 }
