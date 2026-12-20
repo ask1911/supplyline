@@ -13,7 +13,7 @@ export default async function PharmacistLayout({ children }: LayoutProps<"/pharm
   const s = getSummary();
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:flex-row lg:bg-[linear-gradient(to_right,var(--card)_16rem,var(--line)_16rem,var(--line)_calc(16rem+1px),transparent_calc(16rem+1px))]">
       <aside className="flex flex-col gap-3 border-b border-line bg-card px-4 py-3 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:gap-6 lg:border-r lg:border-b-0 lg:px-4 lg:py-6">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 px-2">
