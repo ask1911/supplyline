@@ -5,3 +5,6 @@ __pycache__/
 # Raw downloads stay local (large); processed outputs are committed
 pipeline/data/raw/
 .DS_Store
+# Large generated files (rebuild with `uv run pipeline`)
+pipeline/data/processed/*.parquet
+pipeline/data/processed/model.joblib
