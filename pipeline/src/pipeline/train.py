@@ -57,7 +57,8 @@ def evaluate(df: pd.DataFrame, score: np.ndarray) -> dict:
     y = df["label"].to_numpy()
     d = df.assign(score=score)
     # per month: of the top-K drugs flagged, how many really got a shortage report within 60 days?
-    top = d.sort_values("score", ascending=False).groupby("t").head(TOP_K)
+    # ties broken by DIN so the top 100 is the same on every computer
+    top = d.sort_values(["score", "din"], ascending=[False, True], kind="stable").groupby("t").head(TOP_K)
     per_month_hits = top.groupby("t")["label"].sum()
     per_month_total = d.groupby("t")["label"].sum()
     return {

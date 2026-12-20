@@ -28,7 +28,7 @@ Trained on 2018–2022 only, then tested on months it never saw. 2025–26 was h
 |---|---|---|
 | ROC-AUC | **0.789** | 0.744 |
 | PR-AUC (random = 0.030) | **0.111** | 0.094 |
-| Hit rate of each month's top-100 watchlist | **19.7%** | 18.2% |
+| Hit rate of each month's top-100 watchlist | **19.7%** | 18.3% |
 
 Drugs Supplyline rates **High** (about 2% of drugs) got a shortage report within 60 days **18% of the time: 6× the average drug**. "Rising" drugs: 10%, 3.3×. "Low": 2%.
 
