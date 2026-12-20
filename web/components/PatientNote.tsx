@@ -64,7 +64,7 @@ export default function PatientNote({ din, lang, replacements }: { din: string; 
   const seg = (on: boolean) => `rounded-full px-3 py-1.5 text-[13px] font-semibold ${on ? "bg-ink text-white" : "text-muted hover:text-ink"}`;
 
   return (
-    <section className="glass px-6 py-5 lg:col-span-2 print:shadow-none" aria-labelledby="note-h">
+    <section id="note" className="glass scroll-mt-4 px-6 py-5 lg:col-span-2 print:shadow-none" aria-labelledby="note-h">
       <h2 id="note-h" className="mb-1 flex items-center gap-2 text-[18px] font-bold print:hidden">
         <FileText size={18} aria-hidden /> {t.title}
       </h2>

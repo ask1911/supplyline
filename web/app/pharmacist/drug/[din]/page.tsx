@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Globe } from "lucide-react";
+import { FileText, Globe } from "lucide-react";
 import Badge from "@/components/Badge";
 import PatientNote from "@/components/PatientNote";
 import { getDrug, getSameIngredient, getSummary, type Drug } from "@/lib/data";
@@ -77,7 +77,15 @@ export default async function DrugPage({ params }: PageProps<"/pharmacist/drug/[
             {drugLine(d, lang)} · {nice(d.company)} · {t.din} {d.din}
           </p>
         </div>
-        <Badge level={d.level} status={d.status} lang={lang} />
+        <div className="flex flex-col items-end gap-3">
+          <Badge level={d.level} status={d.status} lang={lang} />
+          <a
+            href="#note"
+            className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white shadow-[0_8px_20px_rgb(0_107_74/0.3)] hover:-translate-y-0.5"
+          >
+            <FileText size={16} aria-hidden /> {t.noteJump}
+          </a>
+        </div>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">

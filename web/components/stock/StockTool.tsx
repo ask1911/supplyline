@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Download, Lock, Trash2, Upload } from "lucide-react";
+import { Download, Lock, Sparkles, Trash2, Upload } from "lucide-react";
 import Badge from "@/components/Badge";
 import { useLookup } from "@/components/patient/useLookup";
 import { type Lang } from "@/lib/i18n";
@@ -15,7 +15,8 @@ const L = {
     upload: "Load CSV",
     paste: "…or paste rows: din, on hand, monthly use",
     load: "Load pasted rows",
-    sample: "Sample CSV",
+    sample: "Download sample CSV",
+    trySample: "Try with sample data",
     clear: "Clear",
     format: "Columns: DIN, units on hand, units used per month. Header optional; comma, semicolon or tab.",
     loaded: (n: number, s: number) => `${n} product${n === 1 ? "" : "s"} loaded${s ? ` · ${s} row${s === 1 ? "" : "s"} skipped` : ""}.`,
@@ -35,7 +36,8 @@ const L = {
     upload: "Charger un CSV",
     paste: "…ou collez des lignes : DIN, en stock, utilisation mensuelle",
     load: "Charger les lignes collées",
-    sample: "CSV d’exemple",
+    sample: "Télécharger un CSV d’exemple",
+    trySample: "Essayer avec des données d’exemple",
     clear: "Effacer",
     format: "Colonnes : DIN, unités en stock, unités utilisées par mois. En-tête facultatif; virgule, point-virgule ou tabulation.",
     loaded: (n: number, s: number) => `${n} produit${n > 1 ? "s" : ""} chargé${n > 1 ? "s" : ""}${s ? ` · ${s} ligne${s > 1 ? "s" : ""} ignorée${s > 1 ? "s" : ""}` : ""}.`,
@@ -121,7 +123,14 @@ export default function StockTool({ lang }: { lang: Lang }) {
               }}
             />
           </label>
-          <a href={sampleHref} download="supplyline-stock-sample.csv" className="flex items-center gap-2 rounded-full bg-soft px-4 py-2.5 text-[14px] font-semibold text-ink">
+          <button
+            type="button"
+            onClick={() => load(SAMPLE)}
+            className="flex items-center gap-2 rounded-full bg-soft px-4 py-2.5 text-[14px] font-semibold text-ink ring-1 ring-[rgb(0_107_74/0.25)] hover:bg-white"
+          >
+            <Sparkles size={16} aria-hidden /> {t.trySample}
+          </button>
+          <a href={sampleHref} download="supplyline-stock-sample.csv" className="flex items-center gap-2 rounded-full px-3 py-2.5 text-[14px] font-semibold text-muted hover:text-ink">
             <Download size={16} aria-hidden /> {t.sample}
           </a>
           {stock.length > 0 && (

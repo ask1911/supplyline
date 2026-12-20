@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import EmailAlert from "@/components/EmailAlert";
 import Pill from "./Pill";
 import { useMeds } from "./store";
 import { useLookup } from "./useLookup";
@@ -44,6 +45,7 @@ export default function Changes({ lang }: { lang: Lang }) {
           ))}
         </ul>
       )}
+      <EmailAlert lang={lang} audience="patient" dins={meds} />
     </section>
   );
 }

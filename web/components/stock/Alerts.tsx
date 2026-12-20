@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, Mail } from "lucide-react";
+import { Check } from "lucide-react";
+import EmailAlert from "@/components/EmailAlert";
 import Badge from "@/components/Badge";
 import { levelLabel, type Lang } from "@/lib/i18n";
 import { useStock } from "./store";
@@ -31,8 +32,6 @@ const L = {
     noStock: "Load your stock on the My stock page to filter.",
     none: "Nothing here.",
     was: "Was",
-    email: "Email alerts",
-    emailSoon: "Planned: a monthly email with these changes for your stock, with your consent. Not built yet.",
     more: (n: number) => `Show ${n} more`,
     shortWas: "Short",
   },
@@ -52,8 +51,6 @@ const L = {
     noStock: "Chargez votre stock dans la page Mon stock pour filtrer.",
     none: "Rien ici.",
     was: "Avant",
-    email: "Alertes par courriel",
-    emailSoon: "Prévu : un courriel mensuel avec ces changements pour votre stock, avec votre consentement. Pas encore fait.",
     more: (n: number) => `Afficher ${n} de plus`,
     shortWas: "En pénurie",
   },
@@ -143,12 +140,7 @@ export default function Alerts({ rows, lang, from, to }: { rows: AlertRow[]; lan
         );
       })}
 
-      <section className="glass flex items-start gap-3 px-6 py-4 text-[14px]">
-        <Mail size={18} aria-hidden className="mt-0.5 text-muted" />
-        <p>
-          <strong>{t.email}</strong> · <span className="text-muted">{t.emailSoon}</span>
-        </p>
-      </section>
+      <EmailAlert lang={lang} audience="pharmacist" dins={stock.map((r) => r.din)} />
     </>
   );
 }
