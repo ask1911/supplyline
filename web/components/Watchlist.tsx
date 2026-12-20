@@ -79,11 +79,11 @@ export default function Watchlist({ rows, lang }: { rows: WatchRow[]; lang: Lang
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-separate border-spacing-0 text-[14px]">
+        <table className="w-full md:min-w-[760px] border-separate border-spacing-0 text-[14px]">
           <thead>
             <tr className="text-left text-[13px] text-muted">
               {[t.thDrug, t.thMaker, t.thRisk, t.thWhy, ""].map((h, i) => (
-                <th key={i} scope="col" className="border-b border-[rgb(0_77_53/0.10)] bg-soft/60 px-4 py-2.5 font-semibold first:pl-6">
+                <th key={i} scope="col" className={`border-b border-[rgb(0_77_53/0.10)] bg-soft/60 px-4 py-2.5 font-semibold first:pl-4 md:first:pl-6 ${i >= 1 ? "hidden md:table-cell" : ""}`}>
                   {h}
                 </th>
               ))}
@@ -94,14 +94,18 @@ export default function Watchlist({ rows, lang }: { rows: WatchRow[]; lang: Lang
               const isOpen = open === r.din;
               return (
                 <tr key={r.din} className="align-top hover:bg-white/70">
-                  <td className="border-b border-[rgb(0_77_53/0.08)] px-4 py-3 pl-6">
+                  <td className="border-b border-[rgb(0_77_53/0.08)] px-4 py-3 pl-4 md:pl-6">
                     <Link href={`/pharmacist/drug/${r.din}`} className="font-semibold text-text hover:text-ink hover:underline">
                       {r.name}
                     </Link>
                     <div className="line-clamp-2 text-[13px] text-muted">{r.line}</div>
+                    <div className="mt-1.5 flex flex-col items-start gap-1 md:hidden">
+                      <Badge level={r.level} lang={lang} />
+                      <p className="text-[13px]">{r.reasons[0]}</p>
+                    </div>
                   </td>
-                  <td className="border-b border-[rgb(0_77_53/0.08)] px-4 py-3 text-muted">{r.maker}</td>
-                  <td className="border-b border-[rgb(0_77_53/0.08)] px-4 py-3">
+                  <td className="hidden border-b border-[rgb(0_77_53/0.08)] px-4 py-3 text-muted md:table-cell">{r.maker}</td>
+                  <td className="hidden border-b border-[rgb(0_77_53/0.08)] px-4 py-3 md:table-cell">
                     <div className="flex flex-col items-start gap-1.5">
                       <Badge level={r.level} lang={lang} />
                       {r.us && (
@@ -111,7 +115,7 @@ export default function Watchlist({ rows, lang }: { rows: WatchRow[]; lang: Lang
                       )}
                     </div>
                   </td>
-                  <td className="border-b border-[rgb(0_77_53/0.08)] px-4 py-3">
+                  <td className="hidden border-b border-[rgb(0_77_53/0.08)] px-4 py-3 md:table-cell">
                     <p>{r.reasons[0]}</p>
                     {r.reasons.length > 1 && (
                       <>
@@ -133,7 +137,7 @@ export default function Watchlist({ rows, lang }: { rows: WatchRow[]; lang: Lang
                       </>
                     )}
                   </td>
-                  <td className="border-b border-[rgb(0_77_53/0.08)] px-4 py-3 pr-6 text-right">
+                  <td className="hidden border-b border-[rgb(0_77_53/0.08)] px-4 py-3 pr-6 text-right md:table-cell">
                     <Link href={`/pharmacist/drug/${r.din}`} className="text-[13px] font-semibold text-ink hover:underline">
                       {t.open} →
                     </Link>

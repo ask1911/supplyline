@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Globe } from "lucide-react";
 import Badge from "@/components/Badge";
+import PatientNote from "@/components/PatientNote";
 import { getDrug, getSameIngredient, getSummary, type Drug } from "@/lib/data";
 import { T, fmtDate, fmtNum, levelLabel, nice, reportReason, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -140,6 +141,14 @@ export default async function DrugPage({ params }: PageProps<"/pharmacist/drug/[
         </Card>
 
         <Replacements d={d} lang={lang} />
+        <PatientNote
+          din={d.din}
+          lang={lang}
+          replacements={d.replacements.flatMap((r) => {
+            const x = getDrug(r.din);
+            return x ? [{ din: x.din, label: `${drugName(x, lang)} · ${drugLine(x, lang)} · ${nice(x.company)}` }] : [];
+          })}
+        />
       </div>
     </>
   );

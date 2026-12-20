@@ -13,23 +13,30 @@ export default async function PharmacistLayout({ children }: LayoutProps<"/pharm
   const s = getSummary();
 
   return (
-    <div className="flex min-h-screen flex-col gap-4 p-4 lg:flex-row">
-      <aside className="flex flex-col gap-6 rounded-3xl border border-white/20 bg-ink p-5 text-white shadow-[0_16px_40px_rgb(0_77_53/0.22),inset_0_1px_0_rgb(255_255_255/0.18)] lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)] lg:w-64 lg:shrink-0">
-        <Link href="/" className="flex items-center gap-3 px-1">
-          <Image src="/sp-mark.png" alt={t.homeAlt} width={64} height={30} className="h-[30px] w-auto brightness-0 invert" />
-          <span className="font-wordmark text-[22px]">Supplyline</span>
-        </Link>
+    <div className="flex min-h-screen flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:flex-row">
+      <aside className="flex flex-col gap-3 rounded-3xl border border-white/20 bg-ink p-4 text-white lg:gap-6 lg:p-5 shadow-[0_16px_40px_rgb(0_77_53/0.22),inset_0_1px_0_rgb(255_255_255/0.18)] lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)] lg:w-64 lg:shrink-0">
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-3 px-1">
+            <Image src="/sp-mark.png" alt={t.homeAlt} width={64} height={30} className="h-[26px] w-auto brightness-0 invert lg:h-[30px]" />
+            <span className="font-wordmark text-[20px] lg:text-[22px]">Supplyline</span>
+          </Link>
+          <Link href="/patient" className="rounded-full bg-white/15 px-3 py-1.5 text-[13px] font-semibold lg:hidden">
+            {t.patientOpen}
+          </Link>
+        </div>
         <SideNav
           items={[
             { href: "/pharmacist", label: t.navWatch, icon: "watch", count: s.counts.high + s.counts.rising },
             { href: "/pharmacist/short", label: t.navShort, icon: "short", count: s.counts.short_now + s.counts.anticipated },
+            { href: "/pharmacist/alerts", label: t.navAlerts, icon: "alerts" },
+            { href: "/pharmacist/stock", label: t.navStock, icon: "stock" },
             { href: "/pharmacist/proof", label: t.navProof, icon: "proof" },
           ]}
         />
-        <div className="flex-1" />
-        <p className="px-2 text-[13px] leading-snug text-white/85">
-          {t.patientView} · {t.patientSoon}
-        </p>
+        <div className="hidden flex-1 lg:block" />
+        <Link href="/patient" className="hidden rounded-full px-4 py-2 text-[14px] font-semibold text-white/90 hover:bg-white/15 lg:block">
+          {t.patientOpen}
+        </Link>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">

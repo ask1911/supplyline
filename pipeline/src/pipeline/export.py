@@ -52,9 +52,13 @@ def main() -> None:
     reports = pd.read_parquet(OUT / "reports.parquet")
     products = pd.read_parquet(OUT / "products.parquet")
     us = pd.read_parquet(OUT / "us.parquet")
+    model = joblib.load(OUT / "model.joblib")
     # only today's rows: the full panel is large and memory is tight on small laptops
     today = pd.read_parquet(OUT / "panel.parquet", filters=[("t", "==", DATA_CUTOFF)])
-    model = joblib.load(OUT / "model.joblib")
+    # last month's snapshot, for "what changed" alerts
+    prev_t = DATA_CUTOFF - pd.DateOffset(months=1)
+    prev_rows = pd.read_parquet(OUT / "panel.parquet", filters=[("t", "==", prev_t)])
+    prev_level = dict(zip(prev_rows["din"], [level(x) for x in predict(model, prev_rows)]))
 
     # ---- today's scores (the last snapshot, which has no label yet)
     today["score"] = predict(model, today)
@@ -118,6 +122,16 @@ def main() -> None:
             for r in g.head(MAX_REPLACEMENTS).itertuples()
         ]
 
+    prev_open = set(reports[(reports["created"] <= prev_t) & (reports["closed_at"].isna() | (reports["closed_at"] > prev_t))]["din"])
+
+    def prev_state(din: str, since) -> str | None:
+        """Status one month ago: 'short' if a report was open, else last month's risk level."""
+        if din in prev_open:
+            return "short"
+        if din in prev_level:
+            return prev_level[din]
+        return None  # not on the market a month ago
+
     t_idx = today.set_index("din")
     drugs = []
     for row in p.itertuples(index=False):
@@ -127,6 +141,7 @@ def main() -> None:
             "molecule": r["molecule"], "ingredients_fr": r["ingredients_fr"], "strength": r["strength"],
             "form": r["form"], "form_fr": r["form_fr"], "route": r["route"], "route_fr": r["route_fr"], "atc": r["atc"], "atc_name": r["atc_name"],
             "us_short": any(base_name(i) in us_bases for i in str(r["molecule"]).split("+")),
+            "prev": prev_state(r["din"], r["marketed_since"]),
             "replacements": replacements(pd.Series(r)),
         }
         if r["din"] in open_.index:
@@ -167,6 +182,8 @@ def main() -> None:
     (WEB_DATA / "summary.json").write_text(json.dumps(clean(summary), ensure_ascii=False, indent=2, allow_nan=False))
     print(json.dumps(summary["counts"], indent=2))
     print(json.dumps(summary["levels"], indent=2))
+    moved = sum(1 for d in drugs if d["prev"] and d["prev"] != (d["status"] if d["status"] != "ok" else d.get("level")) and not (d["prev"] == "short" and d["status"] == "anticipated"))
+    print(f"changed since {prev_t:%Y-%m-%d}: {moved}")
     print(f"drugs.json {(WEB_DATA / 'drugs.json').stat().st_size / 1e6:.1f} MB")
 
 

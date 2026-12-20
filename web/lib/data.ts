@@ -27,6 +27,8 @@ export type Drug = {
   atc: string | null;
   atc_name: string | null;
   us_short: boolean;
+  /** Status one month earlier: 'short', a risk level, or null if not on the market then. */
+  prev: "short" | Level | null;
   replacements: Replacement[];
   status: Status;
   level?: Level;
@@ -149,4 +151,26 @@ export function searchDrugs(q: string, limit = 60): Drug[] {
     .sort((a, b) => b[0] - a[0] || a[1].brand.localeCompare(b[1].brand))
     .slice(0, limit)
     .map(([, d]) => d);
+}
+
+export type ChangeKind = "new_short" | "raised" | "resolved" | "lowered";
+export type Change = { drug: Drug; kind: ChangeKind; flagged: boolean };
+
+const RANK = { low: 0, rising: 1, high: 2 } as const;
+
+/** What changed since last month's snapshot. `flagged`: became short after we had it at High/Rising. */
+export function getChanges(): Change[] {
+  const out: Change[] = [];
+  for (const d of load().drugs) {
+    if (!d.prev) continue;
+    const shortNow = d.status !== "ok";
+    if (shortNow && d.prev !== "short") out.push({ drug: d, kind: "new_short", flagged: d.prev === "high" || d.prev === "rising" });
+    else if (!shortNow && d.prev === "short") out.push({ drug: d, kind: "resolved", flagged: false });
+    else if (!shortNow && d.prev !== "short") {
+      const a = RANK[d.prev], b = RANK[d.level ?? "low"];
+      if (b > a) out.push({ drug: d, kind: "raised", flagged: false });
+      else if (b < a) out.push({ drug: d, kind: "lowered", flagged: false });
+    }
+  }
+  return out;
 }

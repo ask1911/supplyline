@@ -4,7 +4,7 @@ Turns public shortage data into the files the website reads (`../web/data/`).
 
 ```bash
 uv sync
-uv run pipeline          # load → features → train → export, about 2 minutes
+uv run pipeline          # load → features → train → export, about 6 minutes
 ```
 
 Raw data goes in `data/raw/` (not in git):
@@ -20,4 +20,4 @@ Raw data goes in `data/raw/` (not in git):
 | load | `load.py` | Cleans the three sources into `data/processed/*.parquet` |
 | features | `features.py` | One row per marketed drug per month, 2018 → today, using only what was known that month |
 | train | `train.py` | Gradient-boosted trees; backtest vs a simple baseline → `metrics.json` |
-| export | `export.py` | Scores today's drugs, SHAP reasons, replacements → `web/data/*.json` |
+| export | `export.py` | Scores today's drugs, SHAP reasons, replacements, last month's status (for "what changed") → `web/data/*.json` |

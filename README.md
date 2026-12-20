@@ -11,10 +11,14 @@ Built for ForgeHacks (December 2026), AI for Social Good track. Work on this cod
 1. **Data pipeline** (`pipeline/`, Python): reads 26,762 public Canadian shortage reports (2017–2026) and Health Canada's Drug Product Database, and builds one row per marketed drug per month (896,327 rows). Each row uses only what was public that month.
 2. **Model**: gradient-boosted trees (scikit-learn `HistGradientBoostingClassifier`) predict whether a new shortage report will be filed for a drug in the next 60 days. Drugs already in a public shortage are left out, since there is nothing left to predict.
 3. **Explanations**: SHAP values show which signals raised each drug's risk. Each becomes a fixed English or French sentence.
-4. **AI writing layer**: a language model writes plain-language notes. **It never supplies numbers**: code checks every number in AI text against the model's output and rejects anything that doesn't match.
+4. **Patient notes: the model gives the numbers, the words come from a template.** Every note is first written from a fixed English or French template filled only with Health Canada facts (free, always available). If an `ANTHROPIC_API_KEY` is set, Claude may reword it; the result is then checked in code (`web/lib/note-check.ts`): every number must already be in the facts, no risk percentages, and no "stockpile / buy extra / faire des réserves"-type advice in either language. If any check fails, the template is used. The AI writer is off in the public demo.
 5. **Website** (`web/`, Next.js): reads the precomputed results. In English and French.
    - **Pharmacist dashboard** (`/pharmacist`): watchlist of High and Rising drugs with reasons, every drug in shortage now, search by name, ingredient or DIN, and a drug page with the supply picture, US status and ranked replacements.
+   - **Changes** (`/pharmacist/alerts`): what moved since last month's snapshot: new shortages (and whether we had flagged them), risk up, back in supply. Can be filtered to your own stock.
+   - **My stock** (`/pharmacist/stock`): load a CSV (DIN, on hand, monthly use). It is read in the browser and saved only on that computer; days of supply left plus what to do ("act now", "reorder your normal quantity", "watch"). It never suggests over-ordering.
+   - **Patient note** (on every drug page): English or French, simple or standard reading level, with an optional replacement. Copy or print.
    - **Does it work?** (`/pharmacist/proof`): the backtest, what each risk level means, and the model's limits.
+   - **Patient app** (`/patient`, mobile first): search a medication, save it to "My medications" (kept only on the phone, no account), see its status in plain words, why it is happening, what to do (never "buy extra"), questions to ask the pharmacist, who to contact if you can't get it, and what changed since last month.
 
 ## Does it work? (backtest)
 
@@ -48,8 +52,10 @@ cd web && npm install && npm run dev
 cd pipeline && uv sync && uv run pipeline
 ```
 
+Tests: `cd web && npm test` (note safety checker) and `npm run test:notes` (all 92,120 template notes, every drug × EN/FR × reading level × with/without a switch, must pass the checker).
+
 ## Built with
 
-Python, pandas, scikit-learn, SHAP, Next.js, Tailwind CSS. Code written with help from Claude (Anthropic).
+Python, pandas, scikit-learn, SHAP, Next.js, Tailwind CSS, Anthropic SDK (optional note writer). Code written with help from Claude (Anthropic).
 
 Decision support, not medical advice.
