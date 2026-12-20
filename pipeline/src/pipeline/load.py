@@ -95,7 +95,7 @@ def load_reports() -> pd.DataFrame:
 
 # ---------------------------------------------------------------- Drug Product Database
 def _dpd(name: str, cols: list[str]) -> pd.DataFrame:
-    df = pd.read_csv(RAW / "dpd" / f"{name}.txt", header=None, dtype=str, encoding="latin-1")
+    df = pd.read_csv(RAW / "dpd" / f"{name}.txt", header=None, dtype=str, encoding="utf-8")
     return df.iloc[:, : len(cols)].set_axis(cols, axis=1)
 
 
@@ -107,8 +107,8 @@ def load_products() -> pd.DataFrame:
     ing = _dpd("ingred", ["drug_code", "ai_code", "ingredient", "supplied", "strength", "strength_unit",
                           "strength_type", "dosage_value", "base", "dosage_unit", "notes", "ingredient_fr"])
     ther = _dpd("ther", ["drug_code", "atc", "atc_name"]).drop_duplicates("drug_code")
-    form = _dpd("form", ["drug_code", "form_code", "form", "form_fr"]).groupby("drug_code")["form"].first()
-    route = _dpd("route", ["drug_code", "route_code", "route", "route_fr"]).groupby("drug_code")["route"].first()
+    form = _dpd("form", ["drug_code", "form_code", "form", "form_fr"]).groupby("drug_code")[["form", "form_fr"]].first()
+    route = _dpd("route", ["drug_code", "route_code", "route", "route_fr"]).groupby("drug_code")[["route", "route_fr"]].first()
     sched = _dpd("schedule", ["drug_code", "schedule", "schedule_fr"])
     status = _dpd("status", ["drug_code", "current", "status", "history_date"])
 

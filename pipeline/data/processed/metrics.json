@@ -57,6 +57,26 @@
       }
     }
   },
+  "levels": {
+    "high": {
+      "hit_rate": 0.183,
+      "times_average": 6.0,
+      "share_of_drugs": 0.018
+    },
+    "rising": {
+      "hit_rate": 0.1011,
+      "times_average": 3.3,
+      "share_of_drugs": 0.0863
+    },
+    "low": {
+      "hit_rate": 0.0206,
+      "times_average": 0.7,
+      "share_of_drugs": 0.8957
+    },
+    "average_rate": 0.0304,
+    "high_cutoff": 0.2,
+    "rising_cutoff": 0.1
+  },
   "permutation_importance_pr_auc_drop": {
     "co_n_90": 0.0325,
     "din_days_since_last": 0.0103,

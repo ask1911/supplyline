@@ -19,11 +19,10 @@ import shap
 
 from pipeline.features import DATA_CUTOFF, FEATURES
 from pipeline.load import OUT, base_name
-from pipeline.train import SPLITS, fit, predict
+from pipeline.train import level, predict
 
 WEB_DATA = Path(__file__).resolve().parents[3] / "web" / "data"
 
-HIGH, RISING = 0.20, 0.10  # cut-offs on model score (chosen from the 2025–26 check, see summary.json)
 MAX_REPLACEMENTS = 5
 
 # Features that become a "reason" when they push risk up. The website turns each key + value into an
@@ -36,36 +35,28 @@ REASON_FEATURES = [
 ]
 
 
-def level(score: float) -> str:
-    return "high" if score >= HIGH else "rising" if score >= RISING else "low"
-
-
-def level_hit_rates(panel: pd.DataFrame) -> dict:
-    """How often each level was right on the held-out 2025–26 months (model trained only on 2018–2022)."""
-    a, b = SPLITS["train"]
-    model = fit(panel[(panel["t"] >= a) & (panel["t"] <= b)])
-    a, b = SPLITS["recent_2025_2026"]
-    h = panel[(panel["t"] >= a) & (panel["t"] <= b)].copy()
-    h["level"] = [level(s) for s in predict(model, h)]
-    g = h.groupby("level")["label"].agg(["mean", "size"])
-    base = h["label"].mean()
-    return {
-        lv: {"hit_rate": round(float(g.loc[lv, "mean"]), 4),
-             "times_average": round(float(g.loc[lv, "mean"] / base), 1),
-             "share_of_drugs": round(float(g.loc[lv, "size"] / len(h)), 4)}
-        for lv in ["high", "rising", "low"]
-    } | {"average_rate": round(float(base), 4)}
+def clean(x):
+    """Replace pandas NaN/NaT (not valid JSON) with null, all the way down."""
+    if isinstance(x, dict):
+        return {k: clean(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [clean(v) for v in x]
+    if isinstance(x, float) and np.isnan(x):
+        return None
+    if x is pd.NaT:
+        return None
+    return x
 
 
 def main() -> None:
     reports = pd.read_parquet(OUT / "reports.parquet")
     products = pd.read_parquet(OUT / "products.parquet")
     us = pd.read_parquet(OUT / "us.parquet")
-    panel = pd.read_parquet(OUT / "panel.parquet")
+    # only today's rows: the full panel is large and memory is tight on small laptops
+    today = pd.read_parquet(OUT / "panel.parquet", filters=[("t", "==", DATA_CUTOFF)])
     model = joblib.load(OUT / "model.joblib")
 
     # ---- today's scores (the last snapshot, which has no label yet)
-    today = panel[panel["t"] == DATA_CUTOFF].copy()
     today["score"] = predict(model, today)
     explainer = shap.TreeExplainer(model)
     sv = explainer.shap_values(today[FEATURES])
@@ -134,7 +125,7 @@ def main() -> None:
         d = {
             "din": r["din"], "brand": r["brand"], "brand_fr": r["brand_fr"] or None, "company": r["company"],
             "molecule": r["molecule"], "ingredients_fr": r["ingredients_fr"], "strength": r["strength"],
-            "form": r["form"], "route": r["route"], "atc": r["atc"], "atc_name": r["atc_name"],
+            "form": r["form"], "form_fr": r["form_fr"], "route": r["route"], "route_fr": r["route_fr"], "atc": r["atc"], "atc_name": r["atc_name"],
             "us_short": any(base_name(i) in us_bases for i in str(r["molecule"]).split("+")),
             "replacements": replacements(pd.Series(r)),
         }
@@ -156,7 +147,6 @@ def main() -> None:
         drugs.append(d)
 
     metrics = json.loads((OUT / "metrics.json").read_text())
-    labelled = panel.dropna(subset=["label"])
     summary = {
         "data_date": DATA_CUTOFF.strftime("%Y-%m-%d"),
         "counts": {
@@ -167,13 +157,14 @@ def main() -> None:
             "rising": sum(d.get("level") == "rising" for d in drugs),
             "reports_total": int(len(reports)),
         },
-        "levels": {"high_cutoff": HIGH, "rising_cutoff": RISING} | level_hit_rates(labelled),
+        "levels": metrics["levels"],
         "backtest": metrics,
     }
 
     WEB_DATA.mkdir(parents=True, exist_ok=True)
-    (WEB_DATA / "drugs.json").write_text(json.dumps(drugs, ensure_ascii=False, separators=(",", ":")))
-    (WEB_DATA / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+    # allow_nan=False: fail loudly rather than write invalid JSON
+    (WEB_DATA / "drugs.json").write_text(json.dumps(clean(drugs), ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+    (WEB_DATA / "summary.json").write_text(json.dumps(clean(summary), ensure_ascii=False, indent=2, allow_nan=False))
     print(json.dumps(summary["counts"], indent=2))
     print(json.dumps(summary["levels"], indent=2))
     print(f"drugs.json {(WEB_DATA / 'drugs.json').stat().st_size / 1e6:.1f} MB")

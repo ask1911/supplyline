@@ -30,6 +30,7 @@ PARAMS = dict(
     learning_rate=0.05, max_iter=400, max_leaf_nodes=31, min_samples_leaf=200,
     l2_regularization=1.0, early_stopping=False, random_state=7,
 )
+HIGH, RISING = 0.20, 0.10  # risk-level cut-offs on model score
 TOP_K = 100  # a pharmacist's watchlist: the 100 highest-risk drugs each month
 
 SPLITS = {
@@ -67,6 +68,23 @@ def evaluate(df: pd.DataFrame, score: np.ndarray) -> dict:
     }
 
 
+def level(score: float) -> str:
+    return "high" if score >= HIGH else "rising" if score >= RISING else "low"
+
+
+def level_hit_rates(df: pd.DataFrame, score: np.ndarray) -> dict:
+    """How often each risk level was right: share of drugs in it that got a report within 60 days."""
+    d = df.assign(level=[level(x) for x in score])
+    g = d.groupby("level")["label"].agg(["mean", "size"])
+    base = d["label"].mean()
+    return {
+        lv: {"hit_rate": round(float(g.loc[lv, "mean"]), 4),
+             "times_average": round(float(g.loc[lv, "mean"] / base), 1),
+             "share_of_drugs": round(float(g.loc[lv, "size"] / len(d)), 4)}
+        for lv in ["high", "rising", "low"]
+    } | {"average_rate": round(float(base), 4), "high_cutoff": HIGH, "rising_cutoff": RISING}
+
+
 def fit(df: pd.DataFrame) -> HistGradientBoostingClassifier:
     return HistGradientBoostingClassifier(**PARAMS).fit(df[FEATURES], df["label"].astype(int))
 
@@ -83,10 +101,13 @@ def main() -> None:
     metrics: dict = {"horizon_days": 60, "top_k": TOP_K, "splits": SPLITS, "results": {}}
     for name in ["test_2023_2024", "recent_2025_2026"]:
         df = _slice(panel, name)
+        score = predict(model, df)
         metrics["results"][name] = {
-            "model": evaluate(df, predict(model, df)),
+            "model": evaluate(df, score),
             "baseline": evaluate(df, baseline_score(df)),
         }
+        if name == "recent_2025_2026":  # the held-out period decides what each level means
+            metrics["levels"] = level_hit_rates(df, score)
 
     # which signals matter: how much test PR-AUC drops when each one is shuffled
     test = _slice(panel, "test_2023_2024").sample(150_000, random_state=7)

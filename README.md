@@ -12,7 +12,9 @@ Built for ForgeHacks (December 2026), AI for Social Good track. Work on this cod
 2. **Model**: gradient-boosted trees (scikit-learn `HistGradientBoostingClassifier`) predict whether a new shortage report will be filed for a drug in the next 60 days. Drugs already in a public shortage are left out, since there is nothing left to predict.
 3. **Explanations**: SHAP values show which signals raised each drug's risk. Each becomes a fixed English or French sentence.
 4. **AI writing layer**: a language model writes plain-language notes. **It never supplies numbers**: code checks every number in AI text against the model's output and rejects anything that doesn't match.
-5. **Website** (`web/`, Next.js): reads the precomputed results.
+5. **Website** (`web/`, Next.js): reads the precomputed results. In English and French.
+   - **Pharmacist dashboard** (`/pharmacist`): watchlist of High and Rising drugs with reasons, every drug in shortage now, search by name, ingredient or DIN, and a drug page with the supply picture, US status and ranked replacements.
+   - **Does it work?** (`/pharmacist/proof`): the backtest, what each risk level means, and the model's limits.
 
 ## Does it work? (backtest)
 

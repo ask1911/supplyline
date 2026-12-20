@@ -22,9 +22,14 @@ export default function Home() {
             replacements when a drug runs short.
           </p>
         </div>
-        <p className="glass-dark max-w-[820px] px-6 py-4 text-[15px]">
-          Being built during ForgeHacks, Dec 20–27, 2026. The pharmacist dashboard and patient app are on the way.
-        </p>
+        <a
+          href="/pharmacist"
+          className="glass-dark flex max-w-[520px] flex-col gap-1 px-7 py-5 text-left transition-transform hover:-translate-y-0.5"
+        >
+          <span className="text-[20px] font-bold">For pharmacists →</span>
+          <span className="text-[15px]">See which drugs are likely to run short next, why, and what to switch to.</span>
+        </a>
+        <p className="text-[14px] text-white/90">Patient app coming soon · Built during ForgeHacks, Dec 20–27, 2026</p>
       </main>
 
       <footer className="flex flex-wrap justify-between gap-2 bg-white px-[5%] py-5 text-[13px] text-muted">
