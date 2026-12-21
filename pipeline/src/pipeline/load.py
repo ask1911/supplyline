@@ -111,6 +111,14 @@ def _dpd(name: str, cols: list[str]) -> pd.DataFrame:
     return df.iloc[:, : len(cols)].set_axis(cols, axis=1)
 
 
+def per_amount(r: pd.Series) -> str:
+    """'/ML' or '/5ML' for liquids: 5 mg per mL is not the same strength as 5 mg per 5 mL."""
+    if r["dosage_unit"] not in {"ML", "L", "HOUR"}:
+        return ""
+    v = "" if pd.isna(r["dosage_value"]) or str(r["dosage_value"]).strip() in {"", "1"} else str(r["dosage_value"]).strip()
+    return f"/{v}{'H' if r['dosage_unit'] == 'HOUR' else r['dosage_unit']}"
+
+
 def load_products() -> pd.DataFrame:
     drug = _dpd("drug", ["drug_code", "categorization", "klass", "din", "brand", "descriptor", "pediatric",
                          "accession", "n_ai", "last_update", "ai_group", "klass_fr", "brand_fr"])
@@ -125,10 +133,11 @@ def load_products() -> pd.DataFrame:
     status = _dpd("status", ["drug_code", "current", "status", "history_date"])
 
     ing["ing_norm"] = ing["ingredient"].map(norm_ingredient)
-    ing["strength_txt"] = ing["strength"].fillna("") + ing["strength_unit"].fillna("")
+    ing["strength_txt"] = ing["strength"].fillna("") + ing["strength_unit"].fillna("") + ing.apply(per_amount, axis=1)
     mol = ing.groupby("drug_code").agg(
         molecule=("ingredient", lambda x: molecule_key(list(x))),
         strength=("strength_txt", lambda x: "; ".join(x)),
+        ingredients_raw=("ingredient", lambda x: "; ".join(sorted(map(str, x)))),
         ingredients_fr=("ingredient_fr", lambda x: "; ".join(map(str, x))),
     )
     st = status[status["status"] == "MARKETED"].copy()

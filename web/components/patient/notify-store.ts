@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 /* This phone's notification sign-ups: only the ids and unsubscribe tokens the server handed back
    (and the email address, so it can be kept up to date when the saved medications change). */
 
-export type NotifyState = { push?: { id: string; token: string }; email?: { id: string; token: string; address: string } };
+export type NotifyState = { push?: { id: string; token: string }; email?: { id: string; token: string; address: string; pending?: boolean } };
 
 const KEY = "supplyline.notify";
 const EVENT = "supplyline-notify";
@@ -59,5 +59,5 @@ export async function registerSW() {
 export async function postSubscribe(body: Record<string, unknown>) {
   const r = await fetch("/api/notify/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  return { ok: r.ok && j.ok, ...j } as { ok: boolean; id?: string; token?: string; why?: string };
+  return { ok: r.ok && j.ok, ...j } as { ok: boolean; id?: string; token?: string; why?: string; confirmed?: boolean };
 }

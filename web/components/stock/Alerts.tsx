@@ -59,7 +59,7 @@ const L = {
 const KINDS = ["new_short", "raised", "resolved", "lowered"] as const;
 const PAGE = 12;
 
-export default function Alerts({ rows, lang, from, to }: { rows: AlertRow[]; lang: Lang; from: string; to: string }) {
+export default function Alerts({ rows, lang, from, to, emailOn }: { rows: AlertRow[]; lang: Lang; from: string; to: string; emailOn: boolean }) {
   const t = L[lang];
   const stock = useStock();
   const [onlyStock, setOnlyStock] = useState(false);
@@ -140,7 +140,7 @@ export default function Alerts({ rows, lang, from, to }: { rows: AlertRow[]; lan
         );
       })}
 
-      <EmailAlert lang={lang} audience="pharmacist" dins={stock.map((r) => r.din)} />
+      <EmailAlert lang={lang} emailOn={emailOn} audience="pharmacist" dins={stock.map((r) => r.din)} />
     </>
   );
 }

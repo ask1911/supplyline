@@ -32,8 +32,8 @@
         "base_rate": 0.0388,
         "roc_auc": 0.7499,
         "pr_auc": 0.1139,
-        "precision_top100": 0.2191,
-        "recall_top100": 0.0636
+        "precision_top100": 0.2118,
+        "recall_top100": 0.0615
       }
     },
     "recent_2025_2026": {
@@ -52,8 +52,8 @@
         "base_rate": 0.0304,
         "roc_auc": 0.7444,
         "pr_auc": 0.094,
-        "precision_top100": 0.1832,
-        "recall_top100": 0.0594
+        "precision_top100": 0.1791,
+        "recall_top100": 0.0581
       }
     }
   },
@@ -76,6 +76,23 @@
     "average_rate": 0.0304,
     "high_cutoff": 0.2,
     "rising_cutoff": 0.1
+  },
+  "fair": {
+    "rule_same_size": {
+      "hit_rate": 0.1708,
+      "times_average": 5.6
+    },
+    "caught_high": 0.1083,
+    "caught_high_or_rising": 0.3949,
+    "first_time": {
+      "share_of_reports": 0.1794,
+      "average_rate": 0.0102,
+      "roc_auc": 0.7657,
+      "rule_roc_auc": 0.5,
+      "flagged_hit_rate": 0.0558,
+      "flagged_times_average": 5.5,
+      "caught": 0.0551
+    }
   },
   "permutation_importance_pr_auc_drop": {
     "co_n_90": 0.0325,

@@ -18,6 +18,7 @@ import pandas as pd
 import shap
 
 from pipeline.features import DATA_CUTOFF, FEATURES
+from pipeline.interchange import interchangeable
 from pipeline.load import OUT, base_name
 from pipeline.train import level, predict
 
@@ -96,7 +97,7 @@ def main() -> None:
     us_now = us[us["status"] != "Resolved"]
     us_bases = {b for bases in us_now["bases"] for b in bases}
 
-    # ---- replacements: same active ingredient(s), another product, not short now, ranked by own risk
+    # ---- replacements: same active ingredient(s), same route and release type, not short now, ranked by own risk
     p = products.copy()
     p["status"] = np.where(p["din"].isin(open_.index), "short", "ok")
     p["score"] = p["din"].map(score)
@@ -109,12 +110,13 @@ def main() -> None:
         g = g[(g["din"] != row["din"]) & (g["status"] == "ok")].copy()
         if g.empty:
             return []
+        me = row.to_dict()
+        g = g[[interchangeable(me, o) for o in g.to_dict("records")]].copy()
+        if g.empty:
+            return []
         g["same_strength"] = g["strength"] == row["strength"]
         g["same_form"] = g["form"] == row["form"]
-        g["same_route"] = g["route"] == row["route"]
-        # never suggest a different route (an injection for a rinse); prefer the same form
-        g = g[g["same_route"]]
-        if g["same_form"].any():
+        if g["same_form"].any():  # prefer the same form when there is one
             g = g[g["same_form"]]
         g = g.sort_values(["same_strength", "score"], ascending=[False, True])
         return [
@@ -156,7 +158,8 @@ def main() -> None:
             }
         elif r["din"] in t_idx.index:
             s = float(t_idx.at[r["din"], "score"])
-            d |= {"status": "ok", "level": level(s), "score": round(s, 4), "reasons": t_idx.at[r["din"], "reasons"]}
+            d |= {"status": "ok", "level": level(s), "score": round(s, 4), "reasons": t_idx.at[r["din"], "reasons"],
+                  "first": bool(t_idx.at[r["din"], "din_n_past"] == 0)}  # no shortage report since 2017
         else:
             d |= {"status": "ok", "level": "low", "score": None, "reasons": []}
         drugs.append(d)
@@ -170,6 +173,7 @@ def main() -> None:
             "anticipated": sum(d["status"] == "anticipated" for d in drugs),
             "high": sum(d.get("level") == "high" for d in drugs),
             "rising": sum(d.get("level") == "rising" for d in drugs),
+            "first_time": sum(d.get("first", False) and d.get("level") in ("high", "rising") for d in drugs),
             "reports_total": int(len(reports)),
         },
         "levels": metrics["levels"],

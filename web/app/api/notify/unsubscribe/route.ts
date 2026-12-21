@@ -1,3 +1,4 @@
+import { notifyPage } from "@/lib/notify-page";
 import { deleteSub, storeReady, tokenOk, type Kind } from "@/lib/subscribers";
 
 /* Unsubscribe: deletes the sign-up file.
@@ -27,8 +28,5 @@ export async function GET(req: Request) {
     : fr
       ? "Ce lien ne fonctionne pas ou vous êtes déjà désabonné."
       : "This link doesn’t work, or you’re already unsubscribed.";
-  return new Response(
-    `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supplyline</title><body style="font-family:system-ui,sans-serif;background:#f5f3ee;color:#17201b;display:grid;place-items:center;min-height:100vh;margin:0"><div style="background:#fff;border:1px solid #e7e3da;border-radius:20px;padding:28px 32px;max-width:420px;text-align:center"><p style="font-size:18px;font-weight:600;margin:0 0 16px">${msg}</p><a href="/patient" style="color:#0b6b4a;font-weight:600">Supplyline</a></div></body>`,
-    { status: r.ok ? 200 : 400, headers: { "content-type": "text/html; charset=utf-8" } },
-  );
+  return notifyPage(msg, { status: r.ok ? 200 : 400, lang: fr ? "fr" : "en" });
 }

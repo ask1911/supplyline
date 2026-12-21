@@ -18,10 +18,13 @@ export type NoteFacts = {
   since: string | null;
   expectedBack: string | null;
   replacement: string | null;
+  /** The replacement has another strength or form, so the directions may change. */
+  differs: boolean;
 };
 
 export function noteFacts(d: Drug, lang: Lang, reading: Reading, replDin?: string | null): NoteFacts {
-  const r = replDin && d.replacements.some((x) => x.din === replDin) ? getDrug(replDin) : undefined;
+  const match = replDin ? d.replacements.find((x) => x.din === replDin) : undefined;
+  const r = match ? getDrug(match.din) : undefined;
   const kind = d.status === "short" ? "short" : d.status === "anticipated" ? "anticipated" : d.level === "high" || d.level === "rising" ? "watch" : "ok";
   return {
     lang,
@@ -32,6 +35,7 @@ export function noteFacts(d: Drug, lang: Lang, reading: Reading, replDin?: strin
     since: d.status !== "ok" && d.report?.start ? fmtDate(d.report.start, lang) : null,
     expectedBack: d.status !== "ok" && d.report?.estimated_end ? fmtDate(d.report.estimated_end, lang) : null,
     replacement: r ? `${drugName(r, lang)} (${drugLine(r, lang)}, ${nice(r.company)})` : null,
+    differs: !!match && !(match.same_strength && match.same_form),
   };
 }
 
@@ -61,8 +65,8 @@ export function templateNote(f: NoteFacts): string {
         ? null
         : f.replacement
           ? simple
-            ? `Au besoin, nous pouvons vous donner ${f.replacement}. C’est le même ingrédient.`
-            : `Au besoin, nous pouvons vous passer à ${f.replacement}, une version approuvée avec le même ingrédient. Nous vérifierons d’abord que c’est sûr pour vous.`
+            ? `Au besoin, nous pourrions vous donner ${f.replacement}. C’est le même ingrédient. Nous vérifierons d’abord que c’est bon pour vous.${f.differs ? " La teneur ou la forme est différente : le mode d’emploi peut changer. Nous vous l’expliquerons." : ""}`
+            : `Au besoin, nous pouvons vous passer à ${f.replacement}, une version approuvée avec le même ingrédient. Nous vérifierons d’abord que c’est sûr pour vous.${f.differs ? " La teneur ou la forme est différente : le mode d’emploi peut changer et nous le reverrons avec vous." : ""}`
           : simple
             ? "Au besoin, nous trouverons une autre option avec vous et votre médecin."
             : "Au besoin, nous trouverons une solution sûre avec vous et votre médecin.";
@@ -91,8 +95,8 @@ export function templateNote(f: NoteFacts): string {
       ? null
       : f.replacement
         ? simple
-          ? `If needed, we can give you ${f.replacement}. It has the same ingredient.`
-          : `If needed, we can switch you to ${f.replacement}, an approved version with the same ingredient. We will check that it is safe for you first.`
+          ? `If needed, we may be able to give you ${f.replacement}. It has the same ingredient. We will check that it is right for you first.${f.differs ? " The strength or form is different, so your directions may change. We will explain them." : ""}`
+          : `If needed, we can switch you to ${f.replacement}, an approved version with the same ingredient. We will check that it is safe for you first.${f.differs ? " The strength or form is different, so your directions may change and we will go over them with you." : ""}`
         : simple
           ? "If needed, we will find another option with you and your doctor."
           : "If needed, we will work with you and your doctor to find a safe option.";

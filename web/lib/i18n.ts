@@ -35,6 +35,8 @@ export const T = {
     shortNow: "Short now",
     anticipated: "Shortage expected",
     filter: "Filter this list",
+    firstOnly: "Never short before",
+    firstNote: "No shortage reported since 2017, so looking at past shortages can’t flag these. The reasons come from the maker, the ingredient and similar products.",
     thDrug: "Drug",
     thMaker: "Maker",
     thRisk: "Risk",
@@ -59,6 +61,7 @@ export const T = {
     levelMeaning: (lv: string, hit: number, times: number, years: string) =>
       `In testing on ${years}, drugs rated ${lv} had a shortage reported within 60 days ${hit}% of the time: ${times}× the average drug.`,
     whyTitle: "Why it’s flagged",
+    whyLowTitle: "What we see",
     whyNone: "No strong warning signs right now.",
     reportTitle: "Current shortage report",
     reportId: "Report",
@@ -70,9 +73,9 @@ export const T = {
     usShort: "Also short in the US",
     usShortNote: "The US FDA lists this ingredient as in shortage right now.",
     usNo: "Not on the US shortage list",
-    replTitle: "Replacements",
-    replSub: "Approved by Health Canada, same active ingredient and route, lowest risk first. A pharmacist decides every change.",
-    replNone: "No other approved product with this ingredient and route is available right now.",
+    replTitle: "Possible replacements",
+    replSub: "Approved by Health Canada, same active ingredient, route and release type (long-acting is never matched with regular). Same strength first, then lowest risk. A pharmacist decides every change.",
+    replNone: "No other approved product with this ingredient, route and release type is available right now.",
     sameStrength: "Same strength",
     diffStrength: "Different strength",
     diffForm: "Different form",
@@ -91,6 +94,18 @@ export const T = {
     levelRow: (pct: number, hit: number, times: number) =>
       `${pct}% of drugs · ${hit}% had a shortage reported within 60 days · ${times}× average`,
     signalsTitle: "Strongest warning signs",
+    fairTitle: "The harder questions",
+    fairSub: (y: string) => `Same held-out test, ${y}.`,
+    fairRuleQ: "Would the simple rule do as well?",
+    fairRule: (m: number, r: number) =>
+      `Nearly, for picking the riskiest drugs. Give both the same number of drugs and High finds shortages ${m}× as often as average; the simple rule, ${r}×.`,
+    fairFirstQ: "And drugs that never ran short before?",
+    fairFirst: (roc: number, times: number) =>
+      `This is where the model earns its place. The simple rule can’t rank them at all (0.5, a coin flip). Supplyline scores ${roc}, and the ones it flagged were ${times}× as likely to run short as the average never-short drug.`,
+    fairFirstMiss: (hit: number, caught: number) => `Still hard: ${hit}% of those flags came true, and they caught ${caught}% of first-time shortages.`,
+    fairMissQ: "How much does it miss?",
+    fairMiss: (h: number, hr: number) =>
+      `High catches ${h}% of upcoming shortage reports; High and Rising together, ${hr}%. A “Low” rating is not a promise.`,
     limitsTitle: "Limits, stated plainly",
     limits: [
       "Most shortage reports are filed when a shortage starts, so Supplyline predicts reports, not the stock on your shelf.",
@@ -130,6 +145,8 @@ export const T = {
     shortNow: "En pénurie",
     anticipated: "Pénurie prévue",
     filter: "Filtrer cette liste",
+    firstOnly: "Jamais en pénurie avant",
+    firstNote: "Aucune pénurie déclarée depuis 2017 : l’historique ne peut donc pas les signaler. Les raisons viennent du fabricant, de l’ingrédient et de produits semblables.",
     thDrug: "Médicament",
     thMaker: "Fabricant",
     thRisk: "Risque",
@@ -154,6 +171,7 @@ export const T = {
     levelMeaning: (lv: string, hit: number, times: number, years: string) =>
       `Lors des tests sur ${years}, les médicaments classés « ${lv} » ont eu une pénurie déclarée dans les 60 jours ${fmtNum(hit, "fr")} % du temps : ${fmtNum(times, "fr")} fois la moyenne.`,
     whyTitle: "Pourquoi il est signalé",
+    whyLowTitle: "Ce que nous voyons",
     whyNone: "Aucun signal d’alerte important pour l’instant.",
     reportTitle: "Déclaration de pénurie en cours",
     reportId: "Déclaration",
@@ -165,10 +183,10 @@ export const T = {
     usShort: "Aussi en pénurie aux États-Unis",
     usShortNote: "La FDA américaine indique que cet ingrédient est en pénurie en ce moment.",
     usNo: "Absent de la liste des pénuries américaines",
-    replTitle: "Remplacements",
+    replTitle: "Remplacements possibles",
     replSub:
-      "Approuvés par Santé Canada, même ingrédient actif et même voie d’administration, risque le plus faible d’abord. Le pharmacien décide de chaque changement.",
-    replNone: "Aucun autre produit approuvé avec cet ingrédient et cette voie n’est disponible en ce moment.",
+      "Approuvés par Santé Canada, même ingrédient actif, même voie et même type de libération (une version à action prolongée n’est jamais associée à une version ordinaire). Même teneur d’abord, puis risque le plus faible. Le pharmacien décide de chaque changement.",
+    replNone: "Aucun autre produit approuvé avec cet ingrédient, cette voie et ce type de libération n’est disponible en ce moment.",
     sameStrength: "Même teneur",
     diffStrength: "Teneur différente",
     diffForm: "Forme différente",
@@ -187,6 +205,19 @@ export const T = {
     levelRow: (pct: number, hit: number, times: number) =>
       `${fmtNum(pct, "fr")} % des médicaments · ${fmtNum(hit, "fr")} % ont eu une pénurie déclarée dans les 60 jours · ${fmtNum(times, "fr")} fois la moyenne`,
     signalsTitle: "Signaux d’alerte les plus forts",
+    fairTitle: "Les questions plus difficiles",
+    fairSub: (y: string) => `Même test sur des données mises de côté, ${y}.`,
+    fairRuleQ: "La règle simple ferait-elle aussi bien?",
+    fairRule: (m: number, r: number) =>
+      `Presque, pour repérer les médicaments les plus à risque. À nombre égal de médicaments, le niveau Élevé trouve des pénuries ${fmtNum(m, "fr")} fois plus souvent que la moyenne; la règle simple, ${fmtNum(r, "fr")} fois.`,
+    fairFirstQ: "Et les médicaments jamais en pénurie auparavant?",
+    fairFirst: (roc: number, times: number) =>
+      `C’est là que le modèle est vraiment utile. La règle simple ne peut pas les classer (0,5, comme à pile ou face). Supplyline obtient ${fmtNum(roc, "fr")}, et ceux qu’il a signalés étaient ${fmtNum(times, "fr")} fois plus susceptibles de manquer que la moyenne de ce groupe.`,
+    fairFirstMiss: (hit: number, caught: number) =>
+      `Cela reste difficile : ${fmtNum(hit, "fr")} % de ces alertes se sont confirmées, et elles ont détecté ${fmtNum(caught, "fr")} % des premières pénuries.`,
+    fairMissQ: "Qu’est-ce qui lui échappe?",
+    fairMiss: (h: number, hr: number) =>
+      `Le niveau Élevé détecte ${fmtNum(h, "fr")} % des déclarations à venir; Élevé et En hausse ensemble, ${fmtNum(hr, "fr")} %. Un risque « Faible » n’est pas une promesse.`,
     limitsTitle: "Limites, en toute franchise",
     limits: [
       "La plupart des déclarations sont faites au début d’une pénurie : Supplyline prédit les déclarations, pas le stock sur vos tablettes.",

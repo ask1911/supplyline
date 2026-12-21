@@ -114,6 +114,19 @@ function countNewShort() {
   return n;
 }
 
+/** Sent once when someone signs up for the monthly email. Lists no medications, in case the address was mistyped. */
+export function confirmEmail(lang: Lang, link: string) {
+  const t =
+    lang === "fr"
+      ? { subject: "Confirmez votre courriel mensuel Supplyline", body: "Quelqu’un, sans doute vous, a demandé le courriel mensuel de Supplyline à cette adresse. Confirmez pour le recevoir.", btn: "Confirmer", no: "Ce n’était pas vous? Ignorez ce message : rien d’autre ne sera envoyé et l’adresse sera supprimée." }
+      : { subject: "Confirm your monthly Supplyline email", body: "Someone, probably you, asked for Supplyline’s monthly email at this address. Confirm to start getting it.", btn: "Confirm", no: "Wasn’t you? Ignore this message: nothing else will be sent and the address will be deleted." };
+  return {
+    subject: t.subject,
+    html: `<!doctype html><html lang="${lang}"><body style="margin:0;background:#f3f8f6;font-family:Inter,Arial,sans-serif;color:#1f2937"><div style="max-width:560px;margin:0 auto;padding:24px"><div style="background:#fff;border-radius:16px;padding:24px"><p style="margin:0 0 16px">${esc(t.body)}</p><p style="margin:0 0 16px"><a href="${esc(link)}" style="display:inline-block;background:#006b4a;color:#fff;border-radius:999px;padding:10px 18px;text-decoration:none;font-weight:600">${esc(t.btn)}</a></p><p style="margin:0;color:#5f6b66;font-size:13px">${esc(t.no)}</p></div></div></body></html>`,
+    text: `${t.body}\n\n${link}\n\n${t.no}`,
+  };
+}
+
 /** Short text for a phone notification about the saved medications that changed this month (null = nothing changed). */
 export function pushMessage(dins: string[], lang: Lang): { title: string; body: string } | null {
   const moved = [...new Set(dins)]

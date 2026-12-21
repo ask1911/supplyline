@@ -95,7 +95,7 @@ export default async function DrugPage({ params }: PageProps<"/pharmacist/drug/[
             <p className="mt-1 text-[14px] text-muted">
               {t.levelMeaning(levelLabel(d.level, lang), Math.round(lv.hit_rate * 1000) / 10, lv.times_average, heldYears(lang))}
             </p>
-            <h3 className="mt-5 mb-2 text-[15px] font-semibold">{t.whyTitle}</h3>
+            <h3 className="mt-5 mb-2 text-[15px] font-semibold">{d.level === "low" ? t.whyLowTitle : t.whyTitle}</h3>
             {reasons.length ? (
               <ul className="list-disc space-y-1.5 pl-5 text-[15px]">
                 {reasons.map((r) => (

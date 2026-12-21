@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { del, get, list, put } from "@vercel/blob";
 import type { Lang } from "./i18n";
 
@@ -17,6 +17,7 @@ export type Sub = {
   push?: PushTarget;
   email?: string;
   created: string;
+  confirmed?: string; // email only: when the link in the confirmation email was used. Nothing is sent before that.
   lastSent?: string; // data date of the last notification, so a month is never sent twice
 };
 
@@ -28,8 +29,13 @@ const secret = () => {
 
 export const idFor = (kind: Kind, key: string) => createHash("sha256").update(`${kind}:${key.trim().toLowerCase()}`).digest("hex").slice(0, 32);
 export const tokenFor = (id: string) => createHmac("sha256", secret()).update(id).digest("hex").slice(0, 32);
-export function tokenOk(id: string, token: string) {
-  const a = Buffer.from(tokenFor(id));
+/** A different token for the confirmation email, so only someone who can read that inbox can confirm. */
+export const confirmTokenFor = (id: string) => tokenFor(`confirm:${id}`);
+export const newId = () => randomBytes(16).toString("hex");
+export const confirmTokenOk = (id: string, token: string) => /^[a-f0-9]{32}$/.test(id) && same(confirmTokenFor(id), token);
+export const tokenOk = (id: string, token: string) => same(tokenFor(id), token);
+function same(want: string, token: string) {
+  const a = Buffer.from(want);
   const b = Buffer.from(String(token));
   return a.length === b.length && timingSafeEqual(a, b);
 }

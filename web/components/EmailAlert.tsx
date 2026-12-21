@@ -7,6 +7,9 @@ import type { Lang } from "@/lib/i18n";
 const L = {
   en: {
     open: "Email me these changes",
+    openPreview: "Preview the email version",
+    previewTitle: "Email preview",
+    previewSub: "This is what the email looks like. Sending isn’t switched on in this version, so we don’t ask for an address.",
     title: "One-time email",
     sub: "Get this summary by email, just once. We don’t keep this address.",
     monthly: "Want it every month instead? Use Get notified above.",
@@ -28,6 +31,9 @@ const L = {
   },
   fr: {
     open: "M’envoyer ces changements par courriel",
+    openPreview: "Aperçu de la version courriel",
+    previewTitle: "Aperçu du courriel",
+    previewSub: "Voici à quoi ressemble le courriel. L’envoi n’est pas activé dans cette version, donc nous ne demandons pas d’adresse.",
     title: "Courriel unique",
     sub: "Recevez ce résumé par courriel, une seule fois. Nous ne gardons pas cette adresse.",
     monthly: "Vous le voulez chaque mois? Utilisez « Recevoir des alertes » plus haut.",
@@ -50,7 +56,7 @@ const L = {
   },
 };
 
-export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audience: "patient" | "pharmacist"; dins: string[] }) {
+export default function EmailAlert({ lang, audience, dins, emailOn }: { lang: Lang; emailOn: boolean; audience: "patient" | "pharmacist"; dins: string[] }) {
   const t = L[lang];
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -88,7 +94,7 @@ export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audie
         }}
         className="glass flex items-center justify-center gap-2 px-5 py-3.5 text-[15px] font-semibold text-ink"
       >
-        <Mail size={18} aria-hidden /> {t.open}
+        <Mail size={18} aria-hidden /> {emailOn ? t.open : t.openPreview}
       </button>
     );
   }
@@ -96,11 +102,13 @@ export default function EmailAlert({ lang, audience, dins }: { lang: Lang; audie
   return (
     <section className="glass px-5 py-5" aria-labelledby="mail-h">
       <h2 id="mail-h" className="flex items-center gap-2 text-[18px] font-bold">
-        <Mail size={18} aria-hidden /> {t.title}
+        <Mail size={18} aria-hidden /> {emailOn ? t.title : t.previewTitle}
       </h2>
-      <p className="mt-1 text-[14px] text-muted">{t.sub}{audience === "patient" && <> {t.monthly}</>}</p>
+      <p className="mt-1 text-[14px] text-muted">{emailOn ? t.sub : t.previewSub}{emailOn && audience === "patient" && <> {t.monthly}</>}</p>
       {dins.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-soft px-4 py-3 text-[14px]">{t.noDins(audience)}</p>
+      ) : !emailOn ? (
+        msg && <p role="status" className="mt-3 rounded-2xl bg-soft px-4 py-3 text-[14px]">{msg}</p>
       ) : (
         <form
           className="mt-4 flex flex-col gap-3"

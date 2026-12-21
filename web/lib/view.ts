@@ -30,6 +30,8 @@ export type WatchRow = {
   level: "high" | "rising";
   reasons: string[];
   us: boolean;
+  /** Never reported short since 2017. */
+  first: boolean;
 };
 
 export function toWatchRow(d: Drug, lang: Lang): WatchRow {
@@ -41,5 +43,6 @@ export function toWatchRow(d: Drug, lang: Lang): WatchRow {
     level: d.level === "high" ? "high" : "rising",
     reasons: reasonLines(d, lang),
     us: d.us_short,
+    first: !!d.first,
   };
 }

@@ -12,7 +12,7 @@ import type { Lang } from "@/lib/i18n";
 import { P, STATUS, statusKey } from "@/lib/patient";
 
 /** What changed since last month for the medications saved on this phone. */
-export default function Changes({ lang }: { lang: Lang }) {
+export default function Changes({ lang, emailOn }: { lang: Lang; emailOn: boolean }) {
   const t = P[lang];
   const { meds } = useMeds();
   const { loading, drugs } = useLookup(meds, lang);
@@ -47,8 +47,8 @@ export default function Changes({ lang }: { lang: Lang }) {
           ))}
         </ul>
       )}
-      {meds.length > 0 && <NotifyCard lang={lang} />}
-      <EmailAlert lang={lang} audience="patient" dins={meds} />
+      {meds.length > 0 && <NotifyCard lang={lang} emailOn={emailOn} />}
+      <EmailAlert lang={lang} emailOn={emailOn} audience="patient" dins={meds} />
     </section>
   );
 }

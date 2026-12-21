@@ -34,6 +34,10 @@ jobs:
         working-directory: pipeline
         run: uv sync --frozen
 
+      - name: Test the replacement rules
+        working-directory: pipeline
+        run: uv run python -m unittest discover tests
+
       - name: Get this month's data
         working-directory: pipeline
         run: uv run python -m pipeline.refresh

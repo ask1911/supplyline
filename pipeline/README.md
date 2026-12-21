@@ -20,6 +20,7 @@ Raw data goes in `data/raw/` (not in git):
 | load | `load.py` | Cleans the three sources into `data/processed/*.parquet` |
 | features | `features.py` | One row per marketed drug per month, 2018 → today, using only what was known that month |
 | train | `train.py` | Gradient-boosted trees; backtest vs a simple baseline → `metrics.json` |
+| replacement rules | `interchange.py` | Which products may be listed as a possible replacement (used by export, tested in `tests/`) |
 | export | `export.py` | Scores today's drugs, SHAP reasons, replacements, last month's status (for "what changed") → `web/data/*.json` |
 
 ## Monthly refresh

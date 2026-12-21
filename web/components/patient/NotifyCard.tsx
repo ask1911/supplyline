@@ -17,7 +17,7 @@ const L = {
     turnOff: "Turn off",
     sample: "Show a sample",
     denied: "Notifications are blocked for this site. Turn them on in your phone’s or browser’s settings, then try again.",
-    unsupported: "This browser can’t show notifications. Try Chrome, Edge, Firefox or Safari, or use the monthly email below.",
+    unsupported: "This browser can’t show notifications. Try Chrome, Edge, Firefox or Safari.",
     iosH: "On iPhone, add Supplyline to your Home Screen first:",
     iosSteps: ["Tap the Share button (square with an arrow).", "Tap “Add to Home Screen”.", "Open Supplyline from your Home Screen and come back here."],
     mailH: "Monthly email",
@@ -26,6 +26,8 @@ const L = {
     consent: "I agree to get this monthly email. I can unsubscribe any time, which deletes my address.",
     signUp: "Sign me up",
     mailOn: (a: string) => `Monthly email to ${a}.`,
+    mailPending: (a: string) => `Almost done: open the link we sent to ${a}. Nothing else is sent until you do.`,
+    tooMany: "Too many tries. Please try again later.",
     unsub: "Unsubscribe",
     keep: "We keep your address only to send this email, with your saved medication codes (DINs). Nothing else about you.",
     pushKeep: "Your phone gives us an anonymous delivery address. We store it with your saved medication codes (DINs), nothing else.",
@@ -46,7 +48,7 @@ const L = {
     turnOff: "Désactiver",
     sample: "Voir un exemple",
     denied: "Les notifications sont bloquées pour ce site. Activez-les dans les réglages du téléphone ou du navigateur, puis réessayez.",
-    unsupported: "Ce navigateur ne peut pas afficher de notifications. Essayez Chrome, Edge, Firefox ou Safari, ou utilisez le courriel mensuel ci-dessous.",
+    unsupported: "Ce navigateur ne peut pas afficher de notifications. Essayez Chrome, Edge, Firefox ou Safari.",
     iosH: "Sur iPhone, ajoutez d’abord Supplyline à l’écran d’accueil :",
     iosSteps: ["Touchez le bouton Partager (carré avec une flèche).", "Touchez « Sur l’écran d’accueil ».", "Ouvrez Supplyline depuis l’écran d’accueil et revenez ici."],
     mailH: "Courriel mensuel",
@@ -55,6 +57,8 @@ const L = {
     consent: "J’accepte de recevoir ce courriel mensuel. Je peux me désabonner en tout temps, ce qui supprime mon adresse.",
     signUp: "M’inscrire",
     mailOn: (a: string) => `Courriel mensuel à ${a}.`,
+    mailPending: (a: string) => `Presque terminé : ouvrez le lien envoyé à ${a}. Rien d’autre n’est envoyé avant.`,
+    tooMany: "Trop d’essais. Veuillez réessayer plus tard.",
     unsub: "Se désabonner",
     keep: "Nous gardons votre adresse seulement pour envoyer ce courriel, avec les codes (DIN) de vos médicaments. Rien d’autre.",
     pushKeep: "Votre téléphone nous donne une adresse de livraison anonyme. Nous la gardons avec les codes (DIN) de vos médicaments, rien d’autre.",
@@ -78,7 +82,7 @@ function detect(): Support {
 }
 const noop = () => () => {};
 
-export default function NotifyCard({ lang }: { lang: Lang }) {
+export default function NotifyCard({ lang, emailOn }: { lang: Lang; emailOn: boolean }) {
   const t = L[lang];
   const { meds } = useMeds();
   const state = useNotify();
@@ -142,8 +146,8 @@ export default function NotifyCard({ lang }: { lang: Lang }) {
     setBusy("email");
     try {
       const r = await postSubscribe({ kind: "email", email, consent: true, dins: meds, lang });
-      if (!r.ok || !r.id || !r.token) return setMsg({ email: r.why === "bad-email" ? t.badEmail : t.failed });
-      setNotify({ ...state, email: { id: r.id, token: r.token, address: email.trim() } });
+      if (!r.ok || !r.id || !r.token) return setMsg({ email: r.why === "bad-email" ? t.badEmail : r.why === "rate-limited" ? t.tooMany : t.failed });
+      setNotify({ ...state, email: { id: r.id, token: r.token, address: email.trim(), pending: !r.confirmed } });
       setEmail("");
       setConsent(false);
     } finally {
@@ -227,56 +231,58 @@ export default function NotifyCard({ lang }: { lang: Lang }) {
         </p>
       </div>
 
-      {/* monthly email */}
-      <div className="flex flex-col gap-2 rounded-2xl bg-page px-4 py-3.5">
-        <p className="flex items-center gap-2 text-[15px] font-semibold">
-          <Mail size={17} aria-hidden /> {t.mailH}
-        </p>
-        {state.email ? (
-          <>
-            <p className="text-[14px] text-ink">{t.mailOn(state.email.address)}</p>
-            <div>
-              <button type="button" disabled={busy === "email"} onClick={unsubEmail} className={`${btn} border border-line bg-card text-text`}>
-                {busy === "email" ? t.busy : t.unsub}
-              </button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={signUp} className="flex flex-col gap-2">
-            <p className="text-[14px] text-muted">{t.mailOff}</p>
-            <label className="sr-only" htmlFor="notify-email">
-              {t.email}
-            </label>
-            <input
-              id="notify-email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={t.email}
-              className="rounded-full border border-line bg-card px-4 py-2.5 text-[15px] outline-none focus:border-ink"
-            />
-            <label className="flex items-start gap-2 text-[13px]">
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 accent-[#0b6b4a]" />
-              {t.consent}
-            </label>
-            <div>
-              <button type="submit" disabled={busy === "email"} className={`${btn} bg-ink text-white`}>
-                {busy === "email" ? t.busy : t.signUp}
-              </button>
-            </div>
-          </form>
-        )}
-        {msg.email && (
-          <p role="alert" className="text-[13px] text-high">
-            {msg.email}
+      {/* monthly email: shown only when sending really works (lib/mailer.ts) */}
+      {(emailOn || state.email) && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-page px-4 py-3.5">
+          <p className="flex items-center gap-2 text-[15px] font-semibold">
+            <Mail size={17} aria-hidden /> {t.mailH}
           </p>
-        )}
-        <p className="flex items-start gap-1.5 text-[12px] text-muted">
-          <Lock size={12} aria-hidden className="mt-0.5 shrink-0" /> {t.keep}
-        </p>
-      </div>
+          {state.email ? (
+            <>
+              <p className="text-[14px] text-ink">{state.email.pending ? t.mailPending(state.email.address) : t.mailOn(state.email.address)}</p>
+              <div>
+                <button type="button" disabled={busy === "email"} onClick={unsubEmail} className={`${btn} border border-line bg-card text-text`}>
+                  {busy === "email" ? t.busy : t.unsub}
+                </button>
+              </div>
+            </>
+          ) : (
+            <form onSubmit={signUp} className="flex flex-col gap-2">
+              <p className="text-[14px] text-muted">{t.mailOff}</p>
+              <label className="sr-only" htmlFor="notify-email">
+                {t.email}
+              </label>
+              <input
+                id="notify-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t.email}
+                className="rounded-full border border-line bg-card px-4 py-2.5 text-[15px] outline-none focus:border-ink"
+              />
+              <label className="flex items-start gap-2 text-[13px]">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 accent-[#0b6b4a]" />
+                {t.consent}
+              </label>
+              <div>
+                <button type="submit" disabled={busy === "email"} className={`${btn} bg-ink text-white`}>
+                  {busy === "email" ? t.busy : t.signUp}
+                </button>
+              </div>
+            </form>
+          )}
+          {msg.email && (
+            <p role="alert" className="text-[13px] text-high">
+              {msg.email}
+            </p>
+          )}
+          <p className="flex items-start gap-1.5 text-[12px] text-muted">
+            <Lock size={12} aria-hidden className="mt-0.5 shrink-0" /> {t.keep}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,12 +1,14 @@
 import * as webpush from "web-push";
 import { buildAlertEmail, pushMessage } from "@/lib/alert-email";
 import { getSummary } from "@/lib/data";
+import { emailReady, sendMail } from "@/lib/mailer";
+import { sendRule } from "@/lib/notify-rules";
 import { allSubs, deleteSub, saveSub, storeReady, tokenFor, type Sub } from "@/lib/subscribers";
 
 /* POST /api/notify/send   (Authorization: Bearer NOTIFY_SECRET)
    Run by GitHub Actions after each monthly data refresh. Sends each sign-up its changes for this month,
    once per data month. Body {test:true} sends to everyone even if nothing changed (a demo/test message).
-   Email goes out only if RESEND_API_KEY is set. */
+   Email goes out only to confirmed addresses, and only if sending is set up (lib/mailer.ts). */
 
 export const maxDuration = 60;
 
@@ -20,12 +22,17 @@ export async function POST(req: Request) {
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const priv = process.env.VAPID_PRIVATE_KEY;
   if (pub && priv) webpush.setVapidDetails("https://supplyline-ca.vercel.app", pub, priv);
-  const resend = process.env.RESEND_API_KEY;
   const site = new URL(req.url).origin;
   const month = getSummary().data_date;
 
-  const n = { push: 0, email: 0, skipped: 0, removed: 0, failed: 0, emailOff: 0 };
+  const n = { push: 0, email: 0, skipped: 0, removed: 0, failed: 0, emailOff: 0, unconfirmed: 0 };
   for (const sub of await allSubs()) {
+    const rule = sendRule(sub, Date.now());
+    if (rule !== "send") {
+      if (rule === "delete") await deleteSub(sub.kind, sub.id);
+      n[rule === "delete" ? "removed" : "unconfirmed"]++;
+      continue;
+    }
     if (!test && sub.lastSent === month) {
       n.skipped++;
       continue;
@@ -35,7 +42,7 @@ export async function POST(req: Request) {
       n.skipped++;
       continue;
     }
-    const ok = sub.kind === "push" ? await sendPush(sub, msg, n, pub && priv ? true : false) : await sendEmail(sub, site, resend, n);
+    const ok = sub.kind === "push" ? await sendPush(sub, msg, n, pub && priv ? true : false) : await sendEmail(sub, site, n);
     if (ok && !test) await saveSub({ ...sub, lastSent: month });
   }
   return Response.json({ ok: true, month, test, ...n });
@@ -62,26 +69,15 @@ async function sendPush(sub: Sub, msg: ReturnType<typeof pushMessage>, n: Record
   }
 }
 
-async function sendEmail(sub: Sub, site: string, key: string | undefined, n: Record<string, number>) {
+async function sendEmail(sub: Sub, site: string, n: Record<string, number>) {
   if (!sub.email) return false;
-  if (!key) {
+  if (!emailReady()) {
     n.emailOff++;
     return false;
   }
   const unsubscribe = `${site}/api/notify/unsubscribe?k=email&id=${sub.id}&t=${tokenFor(sub.id)}&l=${sub.lang}`;
   const mail = buildAlertEmail({ dins: sub.dins, lang: sub.lang, audience: "patient", site, unsubscribe });
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.ALERT_FROM ?? "Supplyline <onboarding@resend.dev>",
-      to: [sub.email],
-      subject: mail.subject,
-      html: mail.html,
-      text: mail.text,
-      headers: { "List-Unsubscribe": `<${unsubscribe}>` },
-    }),
-  });
+  const res = await sendMail({ to: sub.email, subject: mail.subject, html: mail.html, text: mail.text, unsubscribe });
   if (res.ok) n.email++;
   else n.failed++;
   return res.ok;

@@ -89,6 +89,34 @@ def level_hit_rates(df: pd.DataFrame, score: np.ndarray) -> dict:
     } | {"average_rate": round(float(base), 4), "high_cutoff": HIGH, "rising_cutoff": RISING}
 
 
+def fair_comparison(df: pd.DataFrame, score: np.ndarray) -> dict:
+    """The numbers a skeptic would ask for: the simple rule on a group of the same size, how many
+    upcoming reports we catch, and drugs with no shortage on record, where the rule has nothing to go on."""
+    d = df[["din", "label", "din_n_past"]].assign(score=score, rule=baseline_score(df))
+    base, total = d["label"].mean(), d["label"].sum()
+    high, flagged = d["score"] >= HIGH, d["score"] >= RISING
+    rule = d.sort_values(["rule", "din"], ascending=[False, True], kind="stable").head(int(high.sum()))
+
+    first = d[d["din_n_past"] == 0]
+    f_flag = first[first["score"] >= RISING]
+    f_base = first["label"].mean()
+    return {
+        "rule_same_size": {"hit_rate": round(float(rule["label"].mean()), 4),
+                           "times_average": round(float(rule["label"].mean() / base), 1)},
+        "caught_high": round(float(d.loc[high, "label"].sum() / total), 4),
+        "caught_high_or_rising": round(float(d.loc[flagged, "label"].sum() / total), 4),
+        "first_time": {  # drugs with no shortage report since 2017
+            "share_of_reports": round(float(first["label"].sum() / total), 4),
+            "average_rate": round(float(f_base), 4),
+            "roc_auc": round(float(roc_auc_score(first["label"], first["score"])), 4),
+            "rule_roc_auc": round(float(roc_auc_score(first["label"], first["rule"])), 4),
+            "flagged_hit_rate": round(float(f_flag["label"].mean()), 4),
+            "flagged_times_average": round(float(f_flag["label"].mean() / f_base), 1),
+            "caught": round(float(f_flag["label"].sum() / first["label"].sum()), 4),
+        },
+    }
+
+
 def fit(df: pd.DataFrame) -> HistGradientBoostingClassifier:
     return HistGradientBoostingClassifier(**PARAMS).fit(df[FEATURES], df["label"].astype(int))
 
@@ -112,6 +140,7 @@ def main() -> None:
         }
         if name == "recent_2025_2026":  # the held-out period decides what each level means
             metrics["levels"] = level_hit_rates(df, score)
+            metrics["fair"] = fair_comparison(df, score)
 
     # which signals matter: how much test PR-AUC drops when each one is shuffled
     test = _slice(panel, "test_2023_2024").sample(150_000, random_state=7)

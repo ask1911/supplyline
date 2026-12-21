@@ -1,7 +1,7 @@
 [project]
 name = "pipeline"
 version = "0.1.0"
-description = "Add your description here"
+description = "Supplyline data pipeline: public shortage data to risk scores"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

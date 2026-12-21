@@ -25,7 +25,7 @@ export const P = {
     brandOf: (m: string) => `Brand of ${m}`,
     resultsH: (n: number) => `Products (${n}${n >= 20 ? "+" : ""})`,
     noPins: "Search a medication you take and tap “Save” to add it here.",
-    saved: "Saved only on this phone. No account, nothing sent about you.",
+    saved: "Your list is saved on this phone, with no account. We keep a copy only if you turn on notifications.",
     save: "Save to My medications",
     savedBtn: "Saved ✓",
     remove: "Remove",
@@ -40,7 +40,7 @@ export const P = {
     ],
     others: (n: number) =>
       n === 0
-        ? "There is no other approved version with the same ingredient right now. Talk to your pharmacist or doctor about options."
+        ? "We didn’t find another available version that works the same way right now. Talk to your pharmacist or doctor about options."
         : "There are other approved versions with the same ingredient. Your pharmacist can check if one is right for you.",
     copy: "Copy the questions",
     copied: "Copied",
@@ -85,7 +85,7 @@ export const P = {
     brandOf: (m: string) => `Marque de ${m}`,
     resultsH: (n: number) => `Produits (${n}${n >= 20 ? "+" : ""})`,
     noPins: "Cherchez un médicament que vous prenez et touchez « Enregistrer » pour l’ajouter ici.",
-    saved: "Enregistré seulement sur ce téléphone. Aucun compte, rien n’est envoyé à votre sujet.",
+    saved: "Votre liste est enregistrée sur ce téléphone, sans compte. Nous en gardons une copie seulement si vous activez les notifications.",
     save: "Enregistrer dans Mes médicaments",
     savedBtn: "Enregistré ✓",
     remove: "Retirer",
@@ -100,7 +100,7 @@ export const P = {
     ],
     others: (n: number) =>
       n === 0
-        ? "Il n’y a aucune autre version approuvée avec le même ingrédient en ce moment. Parlez des options avec votre pharmacien ou votre médecin."
+        ? "Nous n’avons pas trouvé d’autre version disponible qui agit de la même façon en ce moment. Parlez des options avec votre pharmacien ou votre médecin."
         : "Il existe d’autres versions approuvées avec le même ingrédient. Votre pharmacien peut vérifier si l’une d’elles vous convient.",
     copy: "Copier les questions",
     copied: "Copié",

@@ -35,6 +35,8 @@ export type Drug = {
   level?: Level;
   score?: number | null;
   reasons?: Reason[];
+  /** No shortage report on record since 2017. */
+  first?: boolean;
   report?: {
     id: string;
     reason: string | null;
@@ -57,7 +59,7 @@ type Eval = {
 
 export type Summary = {
   data_date: string;
-  counts: { drugs: number; short_now: number; anticipated: number; high: number; rising: number; reports_total: number };
+  counts: { drugs: number; short_now: number; anticipated: number; high: number; rising: number; first_time: number; reports_total: number };
   levels: {
     high_cutoff: number;
     rising_cutoff: number;
@@ -72,6 +74,21 @@ export type Summary = {
     splits: Record<string, [string, string]>;
     results: Record<"test_2023_2024" | "recent_2025_2026", { model: Eval; baseline: Eval }>;
     permutation_importance_pr_auc_drop: Record<string, number>;
+    /** Held-out years: the harder questions (pipeline/train.py, fair_comparison). */
+    fair: {
+      rule_same_size: { hit_rate: number; times_average: number };
+      caught_high: number;
+      caught_high_or_rising: number;
+      first_time: {
+        share_of_reports: number;
+        average_rate: number;
+        roc_auc: number;
+        rule_roc_auc: number;
+        flagged_hit_rate: number;
+        flagged_times_average: number;
+        caught: number;
+      };
+    };
   };
 };
 

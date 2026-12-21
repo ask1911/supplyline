@@ -37,6 +37,9 @@ export default async function Proof() {
   const test = s.backtest.results.test_2023_2024;
   const pct1 = (x: number) => Math.round(x * 1000) / 10;
 
+  const fair = s.backtest.fair;
+  const r2 = (x: number) => Math.round(x * 100) / 100;
+
   const signals = Object.entries(s.backtest.permutation_importance_pr_auc_drop)
     .filter(([k]) => SIGNAL_NAMES[k])
     .slice(0, 5);
@@ -68,6 +71,27 @@ export default async function Proof() {
       <div className="grid gap-4 lg:grid-cols-2">
         {block(t.proofHeld(heldYears(lang)), held)}
         {block(t.proofTest, test)}
+
+        <section className="glass px-6 py-5 lg:col-span-2">
+          <h2 className="text-[16px] font-bold">{t.fairTitle}</h2>
+          <p className="mb-4 text-[14px] text-muted">{t.fairSub(heldYears(lang))}</p>
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              [t.fairFirstQ, t.fairFirst(r2(fair.first_time.roc_auc), fair.first_time.flagged_times_average), t.fairFirstMiss(pct1(fair.first_time.flagged_hit_rate), pct1(fair.first_time.caught))],
+              [t.fairRuleQ, t.fairRule(s.levels.high.times_average, fair.rule_same_size.times_average)],
+              [t.fairMissQ, t.fairMiss(Math.round(fair.caught_high * 100), Math.round(fair.caught_high_or_rising * 100))],
+            ].map(([q, ...answers]) => (
+              <div key={q}>
+                <h3 className="mb-1.5 text-[15px] font-semibold">{q}</h3>
+                {answers.map((a) => (
+                  <p key={a} className="mb-1.5 text-[14px] leading-relaxed text-muted">
+                    {a}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
+        </section>
 
         <section className="glass px-6 py-5">
           <h2 className="mb-4 text-[16px] font-bold">{t.levelsTitle}</h2>

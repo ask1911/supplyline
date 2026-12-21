@@ -12,23 +12,30 @@ const PAGE = 40;
 export default function Watchlist({ rows, lang }: { rows: WatchRow[]; lang: Lang }) {
   const t = T[lang];
   const [level, setLevel] = useState<"all" | "high" | "rising">("all");
+  const [firstOnly, setFirstOnly] = useState(false);
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [open, setOpen] = useState<string | null>(null);
 
   const counts = useMemo(
-    () => ({ all: rows.length, high: rows.filter((r) => r.level === "high").length, rising: rows.filter((r) => r.level === "rising").length }),
-    [rows],
+    () => {
+      const base = firstOnly ? rows.filter((r) => r.first) : rows;
+      return { all: base.length, high: base.filter((r) => r.level === "high").length, rising: base.filter((r) => r.level === "rising").length };
+    },
+    [rows, firstOnly],
   );
+
+  const firstCount = useMemo(() => rows.filter((r) => r.first).length, [rows]);
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
     return rows.filter(
       (r) =>
         (level === "all" || r.level === level) &&
+        (!firstOnly || r.first) &&
         (!term || `${r.name} ${r.line} ${r.maker} ${r.din}`.toLowerCase().includes(term)),
     );
-  }, [rows, level, q]);
+  }, [rows, level, firstOnly, q]);
 
   const pills: ["all" | "high" | "rising", string][] = [
     ["all", t.all],
@@ -62,6 +69,18 @@ export default function Watchlist({ rows, lang }: { rows: WatchRow[]; lang: Lang
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            aria-pressed={firstOnly}
+            onClick={() => {
+              setFirstOnly((v) => !v);
+              setLevel("all");
+              setShown(PAGE);
+            }}
+            className={`rounded-full border px-3.5 py-2 text-[13px] font-semibold ${firstOnly ? "border-ink bg-ink text-white" : "border-line bg-card text-muted hover:text-ink"}`}
+          >
+            {t.firstOnly} <span className="font-normal">{firstCount}</span>
+          </button>
           <label className="sr-only" htmlFor="wl-filter">
             {t.filter}
           </label>
@@ -77,6 +96,8 @@ export default function Watchlist({ rows, lang }: { rows: WatchRow[]; lang: Lang
           />
         </div>
       </div>
+
+      {firstOnly && <p className="px-6 pb-4 text-[14px] text-muted">{t.firstNote}</p>}
 
       <div className="overflow-x-auto">
         <table className="w-full md:min-w-[760px] border-separate border-spacing-0 text-[14px]">
