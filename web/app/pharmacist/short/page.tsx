@@ -3,7 +3,7 @@ import { getShortNow } from "@/lib/data";
 import { T, fmtNum } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 
-export const metadata = { title: "Short now · Supplyline" };
+export const metadata = { title: "Shortages · Supplyline" };
 
 export default async function ShortNow() {
   const lang = await getLang();

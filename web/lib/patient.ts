@@ -195,12 +195,12 @@ export const STATUS: Record<StatusKey, Record<Lang, { title: string; short: stri
 /** Model reasons in plain words (no numbers). Several model signals share one sentence. */
 const PLAIN: Record<string, { en: string; fr: string }> = {
   co: { en: "The company that makes it has had many supply problems lately.", fr: "Le fabricant a eu beaucoup de problèmes d’approvisionnement récemment." },
-  comol: { en: "Other strengths of this medicine from the same company are short.", fr: "D’autres teneurs de ce médicament du même fabricant sont en pénurie." },
+  comol: { en: "Other strengths of this medicine from the same company are short or expected to be.", fr: "D’autres teneurs de ce médicament du même fabricant sont en pénurie ou en pénurie prévue." },
   past: { en: "This product has run short before.", fr: "Ce produit a déjà été en pénurie." },
   recent: { en: "It was short recently.", fr: "Il était en pénurie récemment." },
-  mol: { en: "Other versions of this medicine are short too.", fr: "D’autres versions de ce médicament sont aussi en pénurie." },
+  mol: { en: "Other versions of this medicine are short or expected to be.", fr: "D’autres versions de ce médicament sont en pénurie ou en pénurie prévue." },
   few: { en: "Only a few companies make it.", fr: "Seulement quelques fabricants le produisent." },
-  atc: { en: "Similar medicines are short too.", fr: "Des médicaments semblables sont aussi en pénurie." },
+  atc: { en: "Similar medicines are short or expected to be.", fr: "Des médicaments semblables sont en pénurie ou en pénurie prévue." },
   inj: { en: "Injected medicines run short more often.", fr: "Les médicaments injectables manquent plus souvent." },
 };
 
